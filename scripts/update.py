@@ -37,6 +37,8 @@ GROUP_LOCAL = "重庆本地"
 GROUP_OTHER = "其他"
 GROUP_ORDER = [GROUP_CCTV, GROUP_SATELLITE, GROUP_LOCAL, GROUP_OTHER]
 
+UPDATE_NOTE_PREFIX = "# 更新时间："
+
 STATS_BEGIN = "<!-- STATS:BEGIN -->"
 STATS_END = "<!-- STATS:END -->"
 
@@ -182,8 +184,18 @@ def probe(url: str, timeout: float, magic: str) -> bool:
 # --------------------------------------------------------------------------- #
 # 输出
 # --------------------------------------------------------------------------- #
-def write_m3u(path: Path, entries: list[tuple[str, str]]) -> None:
+def now_text() -> str:
+    """返回本次运行的统一时间文本（北京时间），供 m3u 注释与 README 统计块共用。"""
+    return datetime.now(BEIJING).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def write_m3u(
+    path: Path, entries: list[tuple[str, str]], updated_at: str | None = None
+) -> None:
+    """写出 m3u：首行 #EXTM3U，第二行为更新时间注释（updated_at 为空则省略）。"""
     lines = ["#EXTM3U"]
+    if updated_at:
+        lines.append("%s%s（北京时间）" % (UPDATE_NOTE_PREFIX, updated_at))
     for name, url in entries:
         lines.append('#EXTINF:-1 group-title="%s",%s' % (classify(name), name))
         lines.append(url)
@@ -220,8 +232,9 @@ def render_stats(
     multicast_total: int,
     counts: dict[str, int],
     mcast_counts: dict[str, int] | None = None,
+    updated_at: str | None = None,
 ) -> str:
-    now = datetime.now(BEIJING).strftime("%Y-%m-%d %H:%M:%S")
+    now = updated_at or now_text()
     if checked:
         unicast_line = "单播：可用 **%d** / 总数 %d" % (alive, total)
     else:
@@ -362,10 +375,15 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
 
-    # 5. 生成 dist
-    write_m3u(dist_dir / "cmcc_cq_unicast.m3u", unicast)
-    write_m3u(dist_dir / "cmcc_cq_multicast.m3u", multicast)
-    write_m3u(dist_dir / "cmcc_cq_all.m3u", sort_entries(dedup_by_url(unicast + multicast)))
+    # 5. 生成 dist（本次运行统一时间，供 m3u 注释与 README 统计块共用）
+    run_time = now_text()
+    write_m3u(dist_dir / "cmcc_cq_unicast.m3u", unicast, run_time)
+    write_m3u(dist_dir / "cmcc_cq_multicast.m3u", multicast, run_time)
+    write_m3u(
+        dist_dir / "cmcc_cq_all.m3u",
+        sort_entries(dedup_by_url(unicast + multicast)),
+        run_time,
+    )
     write_txt(dist_dir / "cmcc_cq_unicast.txt", unicast)
 
     if args.udpxy:
@@ -376,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             base = "http://%s/rtp/" % args.udpxy.strip()
         udpxy_entries = [(name, rewrite_udpxy(url, base)) for name, url in multicast]
-        write_m3u(dist_dir / "cmcc_cq_unicast_udpxy.m3u", udpxy_entries)
+        write_m3u(dist_dir / "cmcc_cq_unicast_udpxy.m3u", udpxy_entries, run_time)
         print("[INFO] 已生成 udpxy 清单（前缀 %s）：%s" % (base, dist_dir / "cmcc_cq_unicast_udpxy.m3u"))
 
     # 6. 刷新 README 统计块
@@ -387,6 +405,7 @@ def main(argv: list[str] | None = None) -> int:
         multicast_total=len(multicast),
         counts=group_counts(unicast),
         mcast_counts=group_counts(multicast),
+        updated_at=run_time,
     )
     readme = ROOT / "README.md"
     if update_readme(readme, stats):

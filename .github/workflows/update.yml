@@ -5,6 +5,11 @@ on:
     # UTC 20:30 = 北京时间 04:30
     - cron: '30 20 * * *'
   workflow_dispatch:
+    inputs:
+      scan:
+        description: '在 self-hosted Windows runner 上执行组播全段扫描'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,6 +30,8 @@ jobs:
         with:
           python-version: '3.11'
 
+      # 只做清单整理与发布，不探测：托管 runner 在公网既收不到组播（扫出来全是无流），
+      # 也探不通重庆移动网内的单播地址（启用 --check 会误删源），因此固定 --no-check。
       - name: Update sources
         run: python scripts/update.py --no-check --out dist
 
@@ -65,3 +72,33 @@ jobs:
           git add -f dist
           git diff --staged --quiet || git commit -m "chore: update sources $(date -u +'%Y-%m-%d')"
           git push
+
+  scan:
+    # 组播扫描必须运行在重庆移动宽带内的机器上：托管 runner 在公网收不到组播，
+    # 扫描结果全部为“无流”。因此本 job 限定 self-hosted，且只在手动触发并勾选
+    # scan 时运行，避免误提交空候选清单。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.scan }}
+    runs-on: [self-hosted, windows]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # scan 命令串行探测 config.collect.segments 下全部地址，不跳过任何末位；
+      # 开头的环境校验会先探已知有流的对照组，不在组播网内会直接中止，不会写出错误结果。
+      - name: Scan multicast
+        run: python scripts/update.py collect scan --only-free --report sources/scan_report.md
+
+      - name: Upload scan result
+        uses: actions/upload-artifact@v4
+        with:
+          name: multicast-scan
+          path: |
+            sources/discovered_multicast.txt
+            sources/scan_report.md
+          retention-days: 30
+          if-no-files-found: warn

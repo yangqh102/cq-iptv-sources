@@ -14,13 +14,14 @@
     "magic": "#EXTM3U"
   },
   "collect": {
-    "segment": "239.253.112.0/24",
     "segments": [
       "239.253.112.0/24"
     ],
     "port": 9000,
-    "probe_timeout": 2.0,
-    "min_bytes": 8000,
+    "probe_timeout": 1.0,
+    "min_bytes": 4000,
+    "min_packets": 6,
+    "verify_group": "239.253.112.1",
     "upstream_sources": []
   }
 }

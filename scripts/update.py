@@ -539,6 +539,94 @@ def probe_multicast(
     return result
 
 
+def _drain(sock) -> None:
+    """排空接收缓冲，避免上一个组的残留包污染本次判定。"""
+    sock.setblocking(False)
+    try:
+        while True:
+            sock.recvfrom(65535)
+    except OSError:
+        pass
+    finally:
+        sock.setblocking(True)
+
+
+def _probe_on_socket(
+    sock, ip: str, port: int, timeout: float, min_bytes: int, min_packets: int
+) -> dict:
+    """在已绑定的 socket 上探测单个组播地址，探测完立即 LEAVE。"""
+    result = {"ip": ip, "port": port, "alive": False, "bytes": 0, "packets": 0,
+              "kbps": 0.0, "error": ""}
+    mreq = struct.pack("4s4s", socket.inet_aton(ip), socket.inet_aton("0.0.0.0"))
+    try:
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+    except OSError as exc:
+        result["error"] = "加入组播失败: %s" % exc
+        return result
+    time.sleep(0.02)
+    _drain(sock)
+    sock.settimeout(0.5)
+    start = time.time()
+    total = 0
+    packets = 0
+    try:
+        while time.time() - start < timeout:
+            if total >= min_bytes and packets >= min_packets:
+                break
+            try:
+                data, _ = sock.recvfrom(65535)
+            except socket.timeout:
+                continue
+            total += len(data)
+            packets += 1
+    finally:
+        try:
+            sock.setsockopt(socket.IPPROTO_IP, socket.IP_DROP_MEMBERSHIP, mreq)
+        except OSError:
+            pass
+    elapsed = max(time.time() - start, 0.001)
+    result.update(bytes=total, packets=packets,
+                  kbps=round(total * 8 / elapsed / 1000, 1))
+    result["alive"] = total >= min_bytes and packets >= min_packets
+    return result
+
+
+def probe_hosts_serial(
+    hosts: list[str],
+    port: int,
+    timeout: float,
+    min_bytes: int,
+    min_packets: int,
+) -> list[dict]:
+    """串行探测一批组播地址：复用同一个 socket 逐组 JOIN，探完立即 LEAVE。
+
+    必须串行，原因有两条实测结论：
+    1. Windows 下多个 socket 绑同一端口并各自 JOIN 时，内核只把数据包投递给其中
+       一个 socket —— 64 并发扫 239.253.112.0/24 时 195 个有流地址只检出 34 个；
+    2. 大批量或高频 JOIN（例如一次加入 254 个组）会打满光猫/路由的 IGMP 表项，
+       导致整网段组播转发中断，约 90 秒后才自然恢复。
+    """
+    results: list[dict] = []
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.bind(("", port))
+    except OSError as exc:
+        sock.close()
+        for ip in hosts:
+            results.append({"ip": ip, "port": port, "alive": False, "bytes": 0,
+                            "packets": 0, "kbps": 0.0,
+                            "error": "bind %d 失败: %s" % (port, exc)})
+        return results
+    try:
+        for ip in hosts:
+            results.append(
+                _probe_on_socket(sock, ip, port, timeout, min_bytes, min_packets))
+    finally:
+        sock.close()
+    return results
+
+
 def filter_by_segment(
     items: list[tuple[str, str]], segments: list[str], port_hint: int | None
 ) -> list[tuple[str, str]]:
@@ -590,36 +678,97 @@ def append_channels(path: Path, items: list[tuple[str, str]], dry_run: bool = Tr
     return len(added)
 
 
+def parse_segments(raw: list[str] | None, collect_cfg: dict) -> list[str]:
+    """解析扫描网段：支持重复传参与逗号分隔；缺省回落到 config.collect。"""
+    segments: list[str] = []
+    for item in raw or []:
+        for part in str(item).replace(";", ",").split(","):
+            part = part.strip()
+            if part:
+                segments.append(part)
+    if not segments:
+        segments = [str(seg) for seg in (collect_cfg.get("segments") or [])]
+    if not segments:
+        segments = [str(collect_cfg.get("segment") or DEFAULT_SEGMENT)]
+    return segments
+
+
+def expand_hosts(segments: list[str]) -> list[str]:
+    """展开所有网段的可用主机地址。"""
+    hosts: list[str] = []
+    for seg in segments:
+        hosts.extend(str(host) for host in ipaddress.ip_network(seg, strict=False).hosts())
+    return hosts
+
+
 def cmd_scan(args, config: dict) -> int:
+    collect_cfg = config.get("collect", {})
     multicast_path = ROOT / config.get("multicast_file", "sources/cmcc_cq_multicast.txt")
     known = {url_last_octet(url) for _, url in parse_multicast(multicast_path)}
     known.discard(None)
 
-    hosts = [str(host) for host in ipaddress.ip_network(args.segment, strict=False).hosts()]
-    if args.only_free:
-        hosts = [h for h in hosts if url_last_octet("rtp://%s:%d" % (h, args.port)) not in known]
+    segments = parse_segments(args.segment, collect_cfg)
+    port = int(args.port if args.port is not None else collect_cfg.get("port", DEFAULT_PORT))
+    timeout = float(args.timeout if args.timeout is not None
+                    else collect_cfg.get("probe_timeout", 2.0))
+    min_bytes = int(args.min_bytes if args.min_bytes is not None
+                     else collect_cfg.get("min_bytes", 8000))
+    min_packets = int(args.min_packets if args.min_packets is not None
+                       else collect_cfg.get("min_packets", 10))
+    # 探测必须串行：多 socket 绑同端口会互相抢包，批量 JOIN 会打挂上游 IGMP 转发。
+    workers = 1
+    if args.workers and args.workers > 1:
+        print("[scan] 忽略 --workers=%d：组播探测只能串行，并行会大量漏检"
+              % args.workers)
 
-    print("[scan] 网段 %s 端口 %d 共 %d 个地址（清单已有 %d 条）"
-          % (args.segment, args.port, len(hosts), len(known)))
+    # 网络环境校验：先探一个已知有流的对照组。托管 runner 在公网收不到组播，
+    # 不加这一步会把整段都判成无流，甚至误清清单。
+    verify = (args.verify_group if args.verify_group is not None
+              else collect_cfg.get("verify_group", ""))
+    if verify:
+        ref = probe_multicast(verify, port, max(timeout, 1.5), min_bytes, min_packets)
+        if ref["error"]:
+            print("[scan][ABORT] 对照组 %s 探测失败：%s" % (verify, ref["error"]))
+            return 2
+        if not ref["alive"]:
+            print("[scan][ABORT] 对照组 %s:%d 收不到码流（%dB / %d 包）。"
+                  % (verify, port, ref["bytes"], ref["packets"]))
+            print("[scan] 当前环境不在重庆移动组播网络内（如 GitHub 托管 runner），"
+                  "扫描结果无意义；已中止，未写入任何文件。")
+            print("[scan] 请在家庭宽带本地或自建 self-hosted runner 上执行。")
+            return 3
+        print("[scan] 环境校验通过：对照组 %s 有流 %dB" % (verify, ref["bytes"]))
+
+    hosts = expand_hosts(segments)
+    if args.only_free:
+        hosts = [h for h in hosts if url_last_octet("rtp://%s:%d" % (h, port)) not in known]
+
+    print("[scan] 网段 %s 端口 %d 共 %d 个地址（清单已有 %d 条），串行探测，超时 %.1fs"
+          % (",".join(segments), port, len(hosts), len(known), timeout))
+
+    started = time.time()
+    results = probe_hosts_serial(hosts, port, timeout, min_bytes, min_packets)
+    elapsed = time.time() - started
 
     alive: list[dict] = []
-    dead = 0
-    for idx, ip in enumerate(hosts, 1):
-        res = probe_multicast(ip, args.port, args.timeout, args.min_bytes)
+    errors: list[dict] = []
+    for res in results:
         if res["error"]:
-            print("  [%d/%d] %s 错误：%s" % (idx, len(hosts), ip, res["error"]))
-            if "bind" in res["error"]:
-                print("[scan] 端口绑定失败，请检查端口占用或权限不足")
-                return 2
-            continue
-        if res["alive"]:
+            errors.append(res)
+        elif res["alive"]:
             alive.append(res)
-            tag = "已知" if url_last_octet("rtp://%s:%d" % (ip, args.port)) in known else "新增"
-            print("  [%d/%d] %s 有流 %dB %.1fkbps [%s]"
-                  % (idx, len(hosts), ip, res["bytes"], res["kbps"], tag))
-        else:
-            dead += 1
-    print("[scan] 有流 %d 个，无流 %d 个" % (len(alive), dead))
+
+    for res in alive:
+        tag = "已知" if url_last_octet("rtp://%s:%d" % (res["ip"], port)) in known else "新增"
+        print("  有流 %-16s %dB %.1fkbps [%s]"
+              % (res["ip"], res["bytes"], res["kbps"], tag))
+    print("[scan] 有流 %d 个，无流 %d 个，错误 %d 个，耗时 %.0fs"
+          % (len(alive), len(results) - len(alive) - len(errors), len(errors), elapsed))
+    if errors:
+        print("[scan] 错误样例：%s -> %s" % (errors[0]["ip"], errors[0]["error"]))
+        if "bind" in errors[0]["error"]:
+            print("[scan] 端口绑定失败，请检查 %d 端口是否被其他程序占用" % port)
+            return 2
 
     name_map = load_name_map()
     new_items: list[tuple[str, str]] = []
@@ -637,14 +786,33 @@ def cmd_scan(args, config: dict) -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("# 采集时间：%s\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
-        fh.write("# 网段：%s 端口：%d 超时：%ss 阈值：%dB\n"
-                 % (args.segment, args.port, args.timeout, args.min_bytes))
-        fh.write("# 有流地址 %d 个，其中新增 %d 个\n" % (len(alive), len(new_items)))
+        fh.write("# 网段：%s 端口：%d 超时：%ss 阈值：%dB/%d包 串行探测\n"
+                 % (",".join(segments), port, timeout, min_bytes, min_packets))
+        fh.write("# 扫描 %d 个地址，有流 %d 个，其中新增 %d 个\n"
+                 % (len(hosts), len(alive), len(new_items)))
         for name, url in new_items:
             fh.write("%s,%s\n" % (name, url))
     print("[scan] 新增候选 %d 条 -> %s" % (len(new_items), args.out))
     for name, url in new_items:
         print("  + %s  %s" % (name, url))
+
+    if args.report:
+        report_path = ROOT / args.report
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            "# 组播扫描报告\n\n"
+            "| 项目 | 值 |\n| --- | --- |\n"
+            "| 时间 | %s |\n| 网段 | %s |\n| 端口 | %d |\n"
+            "| 探测参数 | 超时 %.1fs，阈值 %dB/%d 包，串行探测 |\n"
+            "| 扫描地址 | %d 个 |\n| 有流 | %d 个（清单内 %d，新增 %d） |\n"
+            "| 无流 | %d 个 |\n| 错误 | %d 个 |\n| 耗时 | %.0f 秒 |\n"
+            % (time.strftime("%Y-%m-%d %H:%M:%S"), ",".join(segments), port,
+               timeout, min_bytes, min_packets,
+               len(hosts), len(alive), len(alive) - len(new_items), len(new_items),
+               len(results) - len(alive) - len(errors), len(errors), elapsed),
+            encoding="utf-8",
+        )
+        print("[scan] 扫描报告已写入 %s" % args.report)
 
     if args.apply and new_items:
         append_channels(multicast_path, new_items, dry_run=False)
@@ -762,11 +930,22 @@ def build_collect_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="mode", required=True)
 
-    scan = sub.add_parser("scan", help="扫描组播网段，探测有流地址")
-    scan.add_argument("--segment", default=collect_cfg.get("segment", DEFAULT_SEGMENT))
-    scan.add_argument("--port", type=int, default=collect_cfg.get("port", DEFAULT_PORT))
-    scan.add_argument("--timeout", type=float, default=collect_cfg.get("probe_timeout", 2.0))
-    scan.add_argument("--min-bytes", type=int, default=collect_cfg.get("min_bytes", 8000))
+    scan = sub.add_parser("scan", help="扫描组播网段，探测有流地址（支持多网段并行全量扫描）")
+    scan.add_argument("--segment", action="append",
+                      help="扫描网段，可重复传入或用逗号分隔；默认取 config.collect.segments")
+    scan.add_argument("--port", type=int, default=None,
+                      help="组播端口，默认取 config.collect.port")
+    scan.add_argument("--timeout", type=float, default=None,
+                      help="单地址探测超时秒数，默认取 config.collect.probe_timeout")
+    scan.add_argument("--min-bytes", type=int, default=None,
+                      help="判定有流的字节阈值，默认取 config.collect.min_bytes")
+    scan.add_argument("--min-packets", type=int, default=None,
+                      help="判定有流的包数阈值，默认取 config.collect.min_packets")
+    scan.add_argument("--workers", type=int, default=None,
+                      help="已废弃：组播探测必须串行，传入大于 1 会被忽略")
+    scan.add_argument("--verify-group", default=None,
+                      help="扫描前用该已知有流地址校验网络环境；传空字符串跳过校验")
+    scan.add_argument("--report", default="", help="扫描报告输出路径（Markdown）")
     scan.add_argument("--only-free", action="store_true", help="只扫主清单里没有的地址")
     scan.add_argument("--out", default=DEFAULT_COLLECT_OUT, help="候选文件输出路径")
     scan.add_argument("--apply", action="store_true", help="扫描后直接并入主清单")

@@ -203,7 +203,10 @@ python scripts/update.py --timeout 5 --workers 32
 
 ```bash
 # 1) 扫描组播网段：逐个加入组播组看有没有码流，把清单外的有效地址写入候选文件
-python scripts/update.py collect scan --segment 239.253.112.0/24 --timeout 2
+python scripts/update.py collect scan --segment 239.253.112.0/24
+
+# 多个网段一起扫（可重复传 --segment，或用逗号分隔），并输出扫描报告
+python scripts/update.py collect scan --segment 239.253.112.0/24 --segment 239.253.113.0/24 --report sources/scan_report.md
 
 # 只扫清单外的地址，减少耗时
 python scripts/update.py collect scan --segment 239.253.112.0/24 --only-free
@@ -216,7 +219,18 @@ python scripts/update.py collect merge --from-file sources/discovered_multicast.
 python scripts/update.py collect merge --from-file sources/discovered_multicast.txt --apply
 ```
 
-`scan` 只能在**重庆移动家宽内**运行：它要本机加入 IGMP 组播组收流，GitHub Actions 的境外 runner 收不到，所以采集永远是本地手动动作，CI 只负责发布。
+`scan` 只能在**重庆移动家宽内**运行：它要本机加入 IGMP 组播组收流，GitHub Actions 的境外 runner 收不到，所以采集永远是本地手动动作，CI 只负责发布。扫描开始前会先用 `config.collect.verify_group` 指定的已知有流地址做环境校验，不在组播网内会直接中止，不会写出任何错误结果。
+
+### 组播探测的三条硬约束
+
+实测踩过的坑，改代码时不要"优化"掉：
+
+1. **必须串行**。Windows 下多个 socket 绑同一端口再各自 JOIN 时，内核只把数据包投给其中一个 socket：64 并发扫 `239.253.112.0/24`，195 个有流地址只检出 34 个。`--workers` 传入大于 1 会被忽略。
+2. **不能批量 JOIN**。一次加入整段 254 个组会打满光猫/路由的 IGMP 表项，之后整网段收不到任何组播，约 90 秒才自然恢复。脚本每次只 JOIN 一个组，探完立刻 LEAVE。
+3. **复用 socket 要排空缓冲**。改探下一个组之前先把接收队列读空，否则上一组的残留包会把新地址误判成有流。
+
+大范围普查时，按段采样（每段取 10~26 个末位地址）比逐地址全扫快两个数量级：频道池在段内分布密集（112 段 254 个地址里 195 个有流），采样命中率足以判定整段有无。确认某段存在码流后，再对该段逐地址串行精扫。
+
 
 扫描只能判断「有码流」，判断不了「是哪个台」。频道名统一维护在 `sources/channel_name_map.txt`（格式 `IP末位,频道名`）：
 

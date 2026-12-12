@@ -26,13 +26,13 @@ jobs:
           python-version: '3.11'
 
       - name: Update sources
-        run: python scripts/update.py --no-check --out feeds
+        run: python scripts/update.py --no-check --out dist
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: iptv-sources
-          path: feeds
+          path: dist
           retention-days: 30
           if-no-files-found: error
 

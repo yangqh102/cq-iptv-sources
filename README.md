@@ -50,13 +50,13 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
 
 | 文件 | 订阅地址 | 适用场景 |
 | --- | --- | --- |
-| 单播源 `cmcc_cq_unicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/feeds/cmcc_cq_unicast.m3u` | **首选**。重庆移动宽带家庭网络下直接播放，无需内网和转播服务，电视/盒子/手机都能用 |
-| 组播源 `cmcc_cq_multicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/feeds/cmcc_cq_multicast.m3u` | 已在内网跑通 udpxy / msd_lite，且播放器支持 `rtp://` 协议（如部分 Kodi 场景） |
-| 合并清单 `cmcc_cq_all.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/feeds/cmcc_cq_all.m3u` | 单播与组播都想试的场合，一个链接包含全部频道 |
-| 纯文本清单 `cmcc_cq_unicast.txt` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/feeds/cmcc_cq_unicast.txt` | 每行 `名称,URL`，便于自查、二次加工或喂给只吃 txt 的工具 |
+| 单播源 `cmcc_cq_unicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u` | **首选**。重庆移动宽带家庭网络下直接播放，无需内网和转播服务，电视/盒子/手机都能用 |
+| 组播源 `cmcc_cq_multicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_multicast.m3u` | 已在内网跑通 udpxy / msd_lite，且播放器支持 `rtp://` 协议（如部分 Kodi 场景） |
+| 合并清单 `cmcc_cq_all.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_all.m3u` | 单播与组播都想试的场合，一个链接包含全部频道 |
+| 纯文本清单 `cmcc_cq_unicast.txt` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.txt` | 每行 `名称,URL`，便于自查、二次加工或喂给只吃 txt 的工具 |
 
 > 国内直连 raw.githubusercontent.com 可能较慢或被干扰，可在前面加加速前缀，例如
-> `https://gh-proxy.com/https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/feeds/cmcc_cq_unicast.m3u`。
+> `https://gh-proxy.com/https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u`。
 
 ---
 
@@ -181,24 +181,7 @@ python scripts/update.py --timeout 5 --workers 32
 
 退出码：抓取与生成均成功为 `0`；既无可用单播源、又无兜底清单时为 `1`。
 
-### 输出目录：dist 与 feeds 的分工
-
-| 目录 | 用途 | 是否入库 |
-| --- | --- | --- |
-| `dist/` | **本地**输出，供自己检查、本地播放器订阅、生成 udpxy 模板 | 否，已被 `.gitignore` 忽略 |
-| `feeds/` | **仓库发布**目录，订阅地址指向这里，由 CI 每天生成并提交 | 是 |
-
-所以：
-
-```bash
-# 本地自用，产物落在 dist/（不入库）
-python scripts/update.py --check
-
-# 想模拟 CI 的发布行为，产物落到 feeds/
-python scripts/update.py --no-check --out feeds
-```
-
-> 订阅地址读的是仓库里的 `feeds/`，本地改 `dist/` 不会影响线上；想更新线上订阅，需要让 CI 跑一次（或手动把 `dist/` 结果提交为 `feeds/`）。
+> 产物统一落在 `dist/`：既是订阅地址指向的发布目录（由 CI 每天生成并提交入库），也是本地运行时的输出目录，两者共用一个路径，不需要额外区分。
 
 ### Windows 本机定时
 
@@ -218,9 +201,9 @@ python scripts/update.py --no-check --out feeds
 | --- | --- |
 | 触发 | 定时 `cron: '30 20 * * *'`（UTC 20:30 = **北京时间每天 04:30**）＋ 手动 `workflow_dispatch` |
 | 运行环境 | `ubuntu-latest` + Python 3.11，**不装任何依赖** |
-| 执行命令 | `python scripts/update.py --no-check --out feeds` |
-| 产物提交 | 生成的四个文件提交到仓库 `feeds/` 目录，订阅地址即指向此处 |
-| 产物下载 | `actions/upload-artifact@v4` 把 `feeds` 打包为产物 `iptv-sources`，保留 30 天 |
+| 执行命令 | `python scripts/update.py --no-check --out dist` |
+| 产物提交 | 生成的四个文件提交到仓库 `dist/` 目录，订阅地址即指向此处 |
+| 产物下载 | `actions/upload-artifact@v4` 把 `dist` 打包为产物 `iptv-sources`，保留 30 天 |
 | 提交方式 | 原生 git 提交并推送，提交信息 `chore: update sources <日期>` |
 | 权限 | 工作流声明 `permissions: contents: write` |
 
@@ -235,17 +218,17 @@ GitHub 的机房在境外，而重庆移动的单播源只对**重庆移动网�
 
 ### 手动触发一次
 
-仓库 `Actions` 页 → 左侧选 `Update IPTV Sources` → `Run workflow`。跑完会看到一次自动提交，`feeds/` 与 README 统计块随之更新。
+仓库 `Actions` 页 → 左侧选 `Update IPTV Sources` → `Run workflow`。跑完会看到一次自动提交，`dist/` 与 README 统计块随之更新。
 
 ### 下载运行产物
 
-每次运行成功都会附带一个名为 `iptv-sources` 的产物包，内容就是当次生成的 `feeds/` 全部文件：
+每次运行成功都会附带一个名为 `iptv-sources` 的产物包，内容就是当次生成的 `dist/` 全部文件：
 
 1. 打开仓库 `Actions` 页 → 左侧 `Update IPTV Sources`；
 2. 点进某次运行记录，页面底部 `Artifacts` 区域点击 `iptv-sources` 下载 zip；
 3. 解压后即为 `cmcc_cq_unicast.m3u`、`cmcc_cq_multicast.m3u`、`cmcc_cq_all.m3u`、`cmcc_cq_unicast.txt`。
 
-产物保留 30 天，过期自动清理；长期使用建议直接订阅 `feeds/` 里的原始链接，不必反复下载。若该次运行没有生成任何文件，上传步骤会直接失败（`if-no-files-found: error`），便于第一时间发现抓取异常。
+产物保留 30 天，过期自动清理；长期使用建议直接订阅 `dist/` 里的原始链接，不必反复下载。若该次运行没有生成任何文件，上传步骤会直接失败（`if-no-files-found: error`），便于第一时间发现抓取异常。
 
 
 ---
@@ -261,12 +244,11 @@ cq-iptv-sources/
 │   └── update.py                  # 唯一脚本：抓取 → 整理 → (可选)探测 → 生成 → 刷新统计
 ├── sources/
 │   └── cmcc_cq_multicast.txt      # 组播清单，人工维护：每行 名称,rtp://ip:port
-├── feeds/                         # 发布目录（订阅地址指向此处），由 CI 生成并提交
+├── dist/                          # 发布目录（订阅地址指向此处），由 CI 生成并提交
 │   ├── cmcc_cq_unicast.m3u        # 单播
 │   ├── cmcc_cq_multicast.m3u      # 组播
 │   ├── cmcc_cq_all.m3u            # 单播 + 组播合并
 │   └── cmcc_cq_unicast.txt        # 纯文本兜底清单（名称,URL）
-├── dist/                          # 本地输出（.gitignore 忽略，不入库）
 ├── config.json                    # 上游源列表、并发、超时、udpxy 模板
 ├── requirements.txt               # 零依赖声明（执行 pip install 无实际安装）
 ├── .gitignore

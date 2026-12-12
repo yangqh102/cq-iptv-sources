@@ -27,7 +27,7 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
         ▼
 可选可用性探测（--check，仅本地家宽使用）
         ▼
-生成 dist/（单播 m3u、组播 m3u、合并 m3u、纯文本兜底清单）
+生成 dist/（单播 m3u、组播 m3u、合并 m3u、udpxy 转单播 m3u、纯文本兜底清单）
         ▼
 自动重写本 README 的统计块 → CI 提交推送
 ```
@@ -53,6 +53,7 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
 | 单播源 `cmcc_cq_unicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u` | **首选**。重庆移动宽带家庭网络下直接播放，无需内网和转播服务，电视/盒子/手机都能用 |
 | 组播源 `cmcc_cq_multicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_multicast.m3u` | 已在内网跑通 udpxy / msd_lite，且播放器支持 `rtp://` 协议（如部分 Kodi 场景） |
 | 合并清单 `cmcc_cq_all.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_all.m3u` | 单播与组播都想试的场合，一个链接包含全部频道 |
+| 组播转单播 `cmcc_cq_unicast_udpxy.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast_udpxy.m3u` | 电视 / 播放器不支持 `rtp://` 时用：清单内地址已是 `http://udpxy.lan:4022/rtp/239.253.112.x:9000` 形式，只需把 `udpxy.lan` 指到你的转播服务（见第五节） |
 | 纯文本清单 `cmcc_cq_unicast.txt` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.txt` | 每行 `名称,URL`，便于自查、二次加工或喂给只吃 txt 的工具 |
 
 > 国内直连 raw.githubusercontent.com 可能较慢或被干扰，可在前面加加速前缀，例如
@@ -66,7 +67,7 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
 
 <!-- STATS:BEGIN -->
 
-> 更新时间：2026-12-12 16:01:17（北京时间）  
+> 更新时间：2026-12-12 16:15:00（北京时间）  
 > 单播：**未探测**，共 132 条  
 > 组播：**149** 条
 
@@ -126,29 +127,52 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
 | 光猫 | IPTV 业务口与内网口打通，组播 VLAN 放通（常见做法是把 IPTV 口与内网口桥接，或让路由器做组播路由转发） |
 | 转播服务 | 路由器 / 软路由 / NAS 上运行 udpxy 或 msd_lite（`msd_lite` 端口常见 7088，`udpxy` 常见 4022） |
 
-### 地址改写规则
+### 指向固定主机名 udpxy.lan
 
-把 `rtp://` 换成 `http://<转播服务地址>/rtp/` 前缀即可：
+仓库里的清单是公开的、由 CI 每天自动生成的，不会写死任何私有内网 IP，统一使用固定主机名 `udpxy.lan`：
 
 ```
-rtp://239.253.112.17:9000  →  http://192.168.1.1:4022/rtp/239.253.112.17:9000
+rtp://239.253.112.17:9000  →  http://udpxy.lan:4022/rtp/239.253.112.17:9000
 ```
+
+为什么用主机名而不是 IP：
+
+- 内网 IP 会被更换：路由器重新分配、换路由器、改网段、光猫重置，`192.168.x.x` 都可能变；写死 IP 的清单会全部失效，而仓库里的文件你也改不了。
+- 名字是稳定的：把「名字 → 实际地址」的映射留在你自己的内网，清单只引用名字，换机器、换 IP、换端口都只改绑定。
+- 订阅地址人人可用：别人用同一份订阅，各绑各的 `udpxy.lan`，互不影响。
+
+需要区分两类地址：
+
+| 地址 | 是否变化 | 说明 |
+| --- | --- | --- |
+| `rtp://239.253.112.x:9000` | **不变** | 运营商固定的组播地址，不随家庭网络 IP 变化，因此可以安全地写进仓库清单 |
+| `http://udpxy.lan:4022/rtp/...` 中的 `udpxy.lan` | 由你决定 | 只是「哪台设备做转播」的名字，绑定关系在你自己的内网维护 |
+
+### 把 udpxy.lan 绑定到实际地址
+
+三选一即可：
+
+| 做法 | 操作 | 适用 |
+| --- | --- | --- |
+| 路由器 DHCP 静态分配（推荐） | 先在 DHCP 静态地址 / 地址保留（Address Reservation）里把运行 udpxy 的设备按 MAC 固定 IP，再在路由器的本地域名（Local DNS / Hosts）中新增 `udpxy.lan` → 该 IP | 全网设备自动解析，电视、盒子、手机都不用手工配置 |
+| 系统 hosts | 在播放设备上加一行 `192.168.1.100 udpxy.lan`：Windows 为 `C:\Windows\System32\drivers\etc\hosts`，Linux/macOS 为 `/etc/hosts` | 路由器不支持本地域名，或只有单台设备要播放 |
+| 自建 DNS | 在 AdGuard Home / dnsmasq / Pi-hole 里加一条自定义解析 `udpxy.lan` → udpxy 设备 IP | 已有内网 DNS 的家庭 |
+
+> 端口不写进主机名：`udpxy.lan` 只负责找到那台机器，`4022` 是 udpxy 的监听端口。若你的 udpxy 用了别的端口，用命令行参数覆盖即可（见下）。
 
 ### 用脚本批量生成模板
 
 不必手工改一百多条，脚本能一次生成：
 
 ```bash
-# 指定你的 udpxy / msd_lite 地址
-python scripts/update.py --udpxy 192.168.1.1:4022
-
-# 或使用 config.json 中的 udpxy_template 配置值
+# 使用 config.json 中的 udpxy_template 配置值（默认 http://udpxy.lan:4022/rtp/）
 python scripts/update.py --udpxy
+
+# 或临时指定其它主机 / 端口，例如改用 msd_lite
+python scripts/update.py --udpxy 192.168.1.100:7088
 ```
 
-生成结果位于 `dist/cmcc_cq_unicast_udpxy.m3u`（未执行 `--udpxy` 时该文件不存在）。把它复制到内网设备可访问的位置，或按同样格式自行改写，即可作为订阅地址使用。
-
-> 该文件含你的内网地址，属本地生成物，无需提交到仓库。
+生成结果位于 `dist/cmcc_cq_unicast_udpxy.m3u`，条目数与组播清单一致（149 条）。CI 每次运行都会用 `--udpxy` 重新生成并提交到仓库，可直接当作订阅地址使用；本地运行则写入 `dist/`，未执行 `--udpxy` 时该文件不会生成。
 
 ---
 
@@ -164,7 +188,7 @@ python scripts/update.py --check
 python scripts/update.py --no-check
 
 # 生成 udpxy 模板清单
-python scripts/update.py --udpxy 192.168.1.1:4022
+python scripts/update.py --udpxy udpxy.lan:4022
 
 # 覆盖默认探测参数（超时秒数 / 并发数）
 python scripts/update.py --timeout 5 --workers 32
@@ -201,8 +225,8 @@ python scripts/update.py --timeout 5 --workers 32
 | --- | --- |
 | 触发 | 定时 `cron: '30 20 * * *'`（UTC 20:30 = **北京时间每天 04:30**）＋ 手动 `workflow_dispatch` |
 | 运行环境 | `ubuntu-latest` + Python 3.11，**不装任何依赖** |
-| 执行命令 | `python scripts/update.py --no-check --out dist` |
-| 产物提交 | 生成的四个文件提交到仓库 `dist/` 目录，订阅地址即指向此处 |
+| 执行命令 | `python scripts/update.py --no-check --out dist --udpxy`（`--udpxy` 不带值，走 `config.json` 的 `udpxy_template`） |
+| 产物提交 | 生成的五个文件提交到仓库 `dist/` 目录，订阅地址即指向此处 |
 | 产物下载 | `actions/upload-artifact@v4` 把 `dist` 打包为产物 `iptv-sources`，保留 30 天 |
 | 提交方式 | 原生 git 提交并推送，提交信息 `chore: update sources <日期>` |
 | 权限 | 工作流声明 `permissions: contents: write` |
@@ -226,7 +250,7 @@ GitHub 的机房在境外，而重庆移动的单播源只对**重庆移动网�
 
 1. 打开仓库 `Actions` 页 → 左侧 `Update IPTV Sources`；
 2. 点进某次运行记录，页面底部 `Artifacts` 区域点击 `iptv-sources` 下载 zip；
-3. 解压后即为 `cmcc_cq_unicast.m3u`、`cmcc_cq_multicast.m3u`、`cmcc_cq_all.m3u`、`cmcc_cq_unicast.txt`。
+3. 解压后即为 `cmcc_cq_unicast.m3u`、`cmcc_cq_multicast.m3u`、`cmcc_cq_all.m3u`、`cmcc_cq_unicast_udpxy.m3u`、`cmcc_cq_unicast.txt`。
 
 产物保留 30 天，过期自动清理；长期使用建议直接订阅 `dist/` 里的原始链接，不必反复下载。若该次运行没有生成任何文件，上传步骤会直接失败（`if-no-files-found: error`），便于第一时间发现抓取异常。
 
@@ -248,6 +272,7 @@ cq-iptv-sources/
 │   ├── cmcc_cq_unicast.m3u        # 单播
 │   ├── cmcc_cq_multicast.m3u      # 组播
 │   ├── cmcc_cq_all.m3u            # 单播 + 组播合并
+│   ├── cmcc_cq_unicast_udpxy.m3u  # 组播转单播（http://udpxy.lan:4022/rtp/...）
 │   └── cmcc_cq_unicast.txt        # 纯文本兜底清单（名称,URL）
 ├── config.json                    # 上游源列表、并发、超时、udpxy 模板
 ├── requirements.txt               # 零依赖声明（执行 pip install 无实际安装）

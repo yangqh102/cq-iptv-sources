@@ -9,7 +9,7 @@
 用法：
     python scripts/update.py                  # 抓取 + 探测（家宽下使用）
     python scripts/update.py --no-check       # 抓取但不探测（CI 环境使用）
-    python scripts/update.py --udpxy 192.168.1.1:4022
+    python scripts/update.py --udpxy udpxy.lan:4022
 """
 
 from __future__ import annotations
@@ -307,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
         nargs="?",
         const="__config__",
         default=None,
-        help="额外生成 udpxy 版清单，格式 HOST:PORT；省略取值时用 config.json 的 udpxy_template",
+        help="额外生成 udpxy 版清单，格式 HOST:PORT（如 udpxy.lan:4022）；省略取值时用 config.json 的 udpxy_template",
     )
     args = parser.parse_args(argv)
 
@@ -388,7 +388,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.udpxy:
         if args.udpxy == "__config__":
-            base = config.get("udpxy_template", "http://192.168.1.1:4022/rtp/")
+            base = config.get("udpxy_template", "http://udpxy.lan:4022/rtp/")
             if not base.endswith("/"):
                 base += "/"
         else:

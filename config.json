@@ -12,5 +12,5 @@
     "workers": 24,
     "magic": "#EXTM3U"
   },
-  "udpxy_template": "http://192.168.1.1:4022/rtp/"
+  "udpxy_template": "http://udpxy.lan:4022/rtp/"
 }

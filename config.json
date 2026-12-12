@@ -1,0 +1,16 @@
+{
+  "unicast_sources": [
+    "https://fastly.jsdelivr.net/gh/zhoufla/CQ-IPTV@master/CMCC/ott.m3u",
+    "https://gcore.jsdelivr.net/gh/zhoufla/CQ-IPTV@master/CMCC/ott.m3u",
+    "https://gh-proxy.com/raw.githubusercontent.com/zhoufla/CQ-IPTV/master/CMCC/ott.m3u",
+    "https://raw.githubusercontent.com/zhoufla/CQ-IPTV/master/CMCC/ott.m3u"
+  ],
+  "multicast_file": "sources/cmcc_cq_multicast.txt",
+  "dist_dir": "dist",
+  "check": {
+    "timeout": 8,
+    "workers": 24,
+    "magic": "#EXTM3U"
+  },
+  "udpxy_template": "http://192.168.1.1:4022/rtp/"
+}

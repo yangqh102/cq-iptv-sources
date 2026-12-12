@@ -77,7 +77,7 @@ jobs:
     # 组播扫描必须运行在重庆移动宽带内的机器上：托管 runner 在公网收不到组播，
     # 扫描结果全部为“无流”。因此本 job 限定 self-hosted，且只在手动触发并勾选
     # scan 时运行，避免误提交空候选清单。
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.scan }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.scan == true }}
     runs-on: [self-hosted, windows]
     steps:
       - name: Checkout

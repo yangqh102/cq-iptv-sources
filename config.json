@@ -7,10 +7,20 @@
   ],
   "multicast_file": "sources/cmcc_cq_multicast.txt",
   "dist_dir": "dist",
+  "proxy_prefix": "https://gh-proxy.com/",
   "check": {
     "timeout": 8,
     "workers": 24,
     "magic": "#EXTM3U"
   },
-  "udpxy_template": "http://udpxy.lan:4022/rtp/"
+  "collect": {
+    "segment": "239.253.112.0/24",
+    "segments": [
+      "239.253.112.0/24"
+    ],
+    "port": 9000,
+    "probe_timeout": 2.0,
+    "min_bytes": 8000,
+    "upstream_sources": []
+  }
 }

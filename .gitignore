@@ -15,5 +15,8 @@ Thumbs.db
 *.log
 tmp/
 
+# 采集候选清单（collect 子命令本地生成）
+sources/discovered_*.txt
+
 # 本地生成物
 dist/

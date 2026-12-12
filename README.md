@@ -27,7 +27,7 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
         ▼
 可选可用性探测（--check，仅本地家宽使用）
         ▼
-生成 dist/（单播 m3u、组播 m3u、合并 m3u、udpxy 转单播 m3u、纯文本兜底清单）
+生成 dist/（单播 m3u、组播 m3u、合并 m3u，共三个文件）
         ▼
 自动重写本 README 的统计块 → CI 提交推送
 ```
@@ -37,7 +37,7 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
 | 设计点 | 说明 |
 | --- | --- |
 | 零第三方依赖 | 只用 Python 标准库（`urllib` / `concurrent.futures` / `argparse` / `re`），Python 3.9+ 直接跑 |
-| 多源容错 | `config.json` 里配置多个镜像地址，任一成功即采用；全挂则回退到输出目录内的 `cmcc_cq_unicast.txt` |
+| 多源容错 | `config.json` 里配置多个镜像地址，任一成功即采用；全挂则回退到输出目录内上一版的 `cmcc_cq_unicast.m3u` |
 | 探测可开关 | `--check` 只保留探测通过的频道；`--no-check` 全量保留（CI 使用） |
 | 不误删 | 探测后若全部失败，脚本会保留原清单并告警，避免一次网络抖动把频道清空 |
 | 统计自维护 | 第三节的数据统计块由脚本按 STATS 起止注释标记整段覆盖写入，无需人工更新 |
@@ -50,14 +50,12 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
 
 | 文件 | 订阅地址 | 适用场景 |
 | --- | --- | --- |
-| 单播源 `cmcc_cq_unicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u` | **首选**。重庆移动宽带家庭网络下直接播放，无需内网和转播服务，电视/盒子/手机都能用 |
-| 组播源 `cmcc_cq_multicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_multicast.m3u` | 已在内网跑通 udpxy / msd_lite，且播放器支持 `rtp://` 协议（如部分 Kodi 场景） |
-| 合并清单 `cmcc_cq_all.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_all.m3u` | 单播与组播都想试的场合，一个链接包含全部频道 |
-| 组播转单播 `cmcc_cq_unicast_udpxy.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast_udpxy.m3u` | 电视 / 播放器不支持 `rtp://` 时用：清单内地址已是 `http://udpxy.lan:4022/rtp/239.253.112.x:9000` 形式，只需把 `udpxy.lan` 指到你的转播服务（见第五节） |
-| 纯文本清单 `cmcc_cq_unicast.txt` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.txt` | 每行 `名称,URL`，便于自查、二次加工或喂给只吃 txt 的工具 |
+| 单播源 `cmcc_cq_unicast.m3u` | `https://gh-proxy.com/https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u` | **首选**。重庆移动宽带家庭网络下直接播放，无需内网和转播服务，电视/盒子/手机都能用 |
+| 组播源 `cmcc_cq_multicast.m3u` | `https://gh-proxy.com/https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_multicast.m3u` | 已在内网跑通 udpxy / msd_lite，且播放器支持 `rtp://` 协议（如部分 Kodi 场景） |
+| 合并清单 `cmcc_cq_all.m3u` | `https://gh-proxy.com/https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_all.m3u` | 单播与组播都想试的场合，一个链接包含全部频道 |
 
-> 国内直连 raw.githubusercontent.com 可能较慢或被干扰，可在前面加加速前缀，例如
-> `https://gh-proxy.com/https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u`。
+> 上表所有订阅地址已默认走 `gh-proxy.com` 加速；如需直连 `raw.githubusercontent.com`，去掉前缀 `https://gh-proxy.com/` 即可。
+> 该前缀由 `scripts/update.py` 每次运行自动维护，可在 `config.json` 的 `proxy_prefix` 字段中修改，或置空以关闭加速前缀。
 
 ---
 
@@ -67,16 +65,16 @@ IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。
 
 <!-- STATS:BEGIN -->
 
-> 更新时间：2026-12-12 16:15:00（北京时间）  
+> 更新时间：2026-12-12 17:18:37（北京时间）  
 > 单播：**未探测**，共 132 条  
-> 组播：**149** 条
+> 组播：**195** 条
 
 | 分组 | 单播 | 组播 |
 | --- | ---: | ---: |
-| 央视 | 27 | 30 |
-| 卫视 | 37 | 50 |
+| 央视 | 27 | 35 |
+| 卫视 | 37 | 70 |
 | 重庆本地 | 0 | 21 |
-| 其他 | 68 | 48 |
+| 其他 | 68 | 69 |
 
 <!-- STATS:END -->
 
@@ -158,21 +156,17 @@ rtp://239.253.112.17:9000  →  http://udpxy.lan:4022/rtp/239.253.112.17:9000
 | 系统 hosts | 在播放设备上加一行 `192.168.1.100 udpxy.lan`：Windows 为 `C:\Windows\System32\drivers\etc\hosts`，Linux/macOS 为 `/etc/hosts` | 路由器不支持本地域名，或只有单台设备要播放 |
 | 自建 DNS | 在 AdGuard Home / dnsmasq / Pi-hole 里加一条自定义解析 `udpxy.lan` → udpxy 设备 IP | 已有内网 DNS 的家庭 |
 
-> 端口不写进主机名：`udpxy.lan` 只负责找到那台机器，`4022` 是 udpxy 的监听端口。若你的 udpxy 用了别的端口，用命令行参数覆盖即可（见下）。
+> 端口不写进主机名：`udpxy.lan` 只负责找到那台机器，`4022` 是 udpxy 的监听端口。若你的 udpxy 用了别的端口，把下节替换命令里的 `4022` 改成你的端口即可。
 
-### 用脚本批量生成模板
+### 批量替换成 http 地址
 
-不必手工改一百多条，脚本能一次生成：
+仓库只发布 `rtp://` 原始组播地址，转换在你自己的内网完成。要一次性把整份组播清单变成 `http://` 地址，做一次文本替换即可：把 `rtp://` 替换成 `http://udpxy.lan:4022/rtp/`，再导入播放器；转播端口不是 4022 就把 `4022` 一并换掉。命令行一次性替换示例：
 
 ```bash
-# 使用 config.json 中的 udpxy_template 配置值（默认 http://udpxy.lan:4022/rtp/）
-python scripts/update.py --udpxy
-
-# 或临时指定其它主机 / 端口，例如改用 msd_lite
-python scripts/update.py --udpxy 192.168.1.100:7088
+# PowerShell：把组播清单里的 rtp:// 全部换成 udpxy 的 http 前缀
+(Get-Content dist/cmcc_cq_multicast.m3u -Raw) -replace 'rtp://', 'http://udpxy.lan:4022/rtp/' |
+  Set-Content dist/my_udpxy.m3u -Encoding utf8
 ```
-
-生成结果位于 `dist/cmcc_cq_unicast_udpxy.m3u`，条目数与组播清单一致（149 条）。CI 每次运行都会用 `--udpxy` 重新生成并提交到仓库，可直接当作订阅地址使用；本地运行则写入 `dist/`，未执行 `--udpxy` 时该文件不会生成。
 
 ---
 
@@ -187,9 +181,6 @@ python scripts/update.py --check
 # 不做探测，全量保留（CI 用，或本机网络到不了上游时用）
 python scripts/update.py --no-check
 
-# 生成 udpxy 模板清单
-python scripts/update.py --udpxy udpxy.lan:4022
-
 # 覆盖默认探测参数（超时秒数 / 并发数）
 python scripts/update.py --timeout 5 --workers 32
 ```
@@ -200,12 +191,44 @@ python scripts/update.py --timeout 5 --workers 32
 | `--no-check` | 跳过探测，保留全部条目 |
 | `--timeout N` | 覆盖 `config.json` 中的探测超时 |
 | `--workers N` | 覆盖探测并发数 |
-| `--udpxy [HOST:PORT]` | 额外生成组播转单播模板清单 |
 | `--out DIR` | 覆盖 `config.json` 的 `dist_dir`，把全部生成文件写入该目录（默认 `dist`） |
 
 退出码：抓取与生成均成功为 `0`；既无可用单播源、又无兜底清单时为 `1`。
 
 > 产物统一落在 `dist/`：既是订阅地址指向的发布目录（由 CI 每天生成并提交入库），也是本地运行时的输出目录，两者共用一个路径，不需要额外区分。
+
+### 频道采集（扩充频道池）
+
+`scripts/update.py collect` 用来发现清单里还没有的频道，三种模式：
+
+```bash
+# 1) 扫描组播网段：逐个加入组播组看有没有码流，把清单外的有效地址写入候选文件
+python scripts/update.py collect scan --segment 239.253.112.0/24 --timeout 2
+
+# 只扫清单外的地址，减少耗时
+python scripts/update.py collect scan --segment 239.253.112.0/24 --only-free
+
+# 2) 从外部 m3u/txt 导入：只保留落在目标网段/端口的 rtp 地址
+python scripts/update.py collect import --url https://example.com/xxx.m3u
+
+# 3) 把候选合并进主清单（默认 dry-run，加 --apply 才写盘）
+python scripts/update.py collect merge --from-file sources/discovered_multicast.txt
+python scripts/update.py collect merge --from-file sources/discovered_multicast.txt --apply
+```
+
+`scan` 只能在**重庆移动家宽内**运行：它要本机加入 IGMP 组播组收流，GitHub Actions 的境外 runner 收不到，所以采集永远是本地手动动作，CI 只负责发布。
+
+扫描只能判断「有码流」，判断不了「是哪个台」。频道名统一维护在 `sources/channel_name_map.txt`（格式 `IP末位,频道名`）：
+
+- 有名字的地址，`scan` 直接按真名输出，`merge` 按真名入表；
+- 标成 `无画面` / `无信号` 的地址在 `merge` 时自动丢弃（有流但黑屏、彩条、测试信号的属于这类）；
+- 标成 `待确认` 的地址抓不到视频帧，留在表里待人工核对，暂不并入清单。
+
+人工核对时抓一帧台标截图即可：
+
+```bash
+ffmpeg -y -i rtp://239.253.112.246:9000 -frames:v 1 -t 6 preview.jpg
+```
 
 ### Windows 本机定时
 
@@ -225,8 +248,8 @@ python scripts/update.py --timeout 5 --workers 32
 | --- | --- |
 | 触发 | 定时 `cron: '30 20 * * *'`（UTC 20:30 = **北京时间每天 04:30**）＋ 手动 `workflow_dispatch` |
 | 运行环境 | `ubuntu-latest` + Python 3.11，**不装任何依赖** |
-| 执行命令 | `python scripts/update.py --no-check --out dist --udpxy`（`--udpxy` 不带值，走 `config.json` 的 `udpxy_template`） |
-| 产物提交 | 生成的五个文件提交到仓库 `dist/` 目录，订阅地址即指向此处 |
+| 执行命令 | `python scripts/update.py --no-check --out dist` |
+| 产物提交 | 生成的三份 m3u（单播、组播、合并）提交到仓库 `dist/` 目录，订阅地址即指向此处 |
 | 产物下载 | `actions/upload-artifact@v4` 把 `dist` 打包为产物 `iptv-sources`，保留 30 天 |
 | 提交方式 | 原生 git 提交并推送，提交信息 `chore: update sources <日期>` |
 | 权限 | 工作流声明 `permissions: contents: write` |
@@ -250,7 +273,7 @@ GitHub 的机房在境外，而重庆移动的单播源只对**重庆移动网�
 
 1. 打开仓库 `Actions` 页 → 左侧 `Update IPTV Sources`；
 2. 点进某次运行记录，页面底部 `Artifacts` 区域点击 `iptv-sources` 下载 zip；
-3. 解压后即为 `cmcc_cq_unicast.m3u`、`cmcc_cq_multicast.m3u`、`cmcc_cq_all.m3u`、`cmcc_cq_unicast_udpxy.m3u`、`cmcc_cq_unicast.txt`。
+3. 解压后即为 `cmcc_cq_unicast.m3u`、`cmcc_cq_multicast.m3u`、`cmcc_cq_all.m3u` 三份清单。
 
 产物保留 30 天，过期自动清理；长期使用建议直接订阅 `dist/` 里的原始链接，不必反复下载。若该次运行没有生成任何文件，上传步骤会直接失败（`if-no-files-found: error`），便于第一时间发现抓取异常。
 
@@ -265,22 +288,22 @@ cq-iptv-sources/
 │   └── workflows/
 │       └── update.yml             # 每日 04:30（北京时间）自动更新工作流
 ├── scripts/
-│   └── update.py                  # 唯一脚本：抓取 → 整理 → (可选)探测 → 生成 → 刷新统计
+│   └── update.py                  # 唯一脚本：抓取 → 整理 → (可选)探测 → 生成 → 刷新统计；附带 collect 采集子命令
 ├── sources/
-│   └── cmcc_cq_multicast.txt      # 组播清单，人工维护：每行 名称,rtp://ip:port
+│   ├── cmcc_cq_multicast.txt      # 组播清单，人工维护：每行 名称,rtp://ip:port
+│   ├── channel_name_map.txt       # 组播命名表：IP末位,频道名
+│   └── discovered_*.txt           # collect 产出的候选清单（本地生成，不入库）
 ├── dist/                          # 发布目录（订阅地址指向此处），由 CI 生成并提交
 │   ├── cmcc_cq_unicast.m3u        # 单播
 │   ├── cmcc_cq_multicast.m3u      # 组播
-│   ├── cmcc_cq_all.m3u            # 单播 + 组播合并
-│   ├── cmcc_cq_unicast_udpxy.m3u  # 组播转单播（http://udpxy.lan:4022/rtp/...）
-│   └── cmcc_cq_unicast.txt        # 纯文本兜底清单（名称,URL）
-├── config.json                    # 上游源列表、并发、超时、udpxy 模板
+│   └── cmcc_cq_all.m3u            # 单播 + 组播合并
+├── config.json                    # 上游源列表、并发、超时、采集网段
 ├── requirements.txt               # 零依赖声明（执行 pip install 无实际安装）
 ├── .gitignore
 └── README.md
 ```
 
-改上游源、调探测并发、改 udpxy 默认地址，都只需要动 `config.json`，不用改代码。
+改上游源、调探测并发、改采集网段，都只需要动 `config.json`，不用改代码。
 
 ---
 
@@ -315,7 +338,7 @@ cq-iptv-sources/
 | 大批频道失效（半数以上） | 上游换了地址或被限流 | 改 `config.json` 的 `unicast_sources` 换一个可用上游；或用本地 `--check` 生成的 `dist/` 覆盖仓库 |
 | 全部失效 | 要么不在移动网络内，要么上游全挂 | 先确认自己的网络；再手动打开上游 m3u 看是否还有内容；若上游已死，改 `unicast_sources` 或等它恢复 |
 
-`dist/cmcc_cq_unicast.txt` 是兜底清单：上游全部抓取失败时脚本会沿用它，防止生成空文件。
+`dist/cmcc_cq_unicast.m3u` 是兜底清单：上游全部抓取失败时脚本会沿用它，防止生成空文件。
 
 ### 2. 在国外 / 外地能用吗
 
@@ -331,7 +354,7 @@ cq-iptv-sources/
 
 ### 5. 组播频道全是黑的
 
-说明播放器拿到的还是 `rtp://` 地址，或者没有可用的转播服务。请按「五、重庆本地台与组播转单播」先跑通 udpxy / msd_lite，再用 `--udpxy` 生成的 http 地址播放。
+说明播放器拿到的还是 `rtp://` 地址，或者没有可用的转播服务。请按「五、重庆本地台与组播转单播」先在自家内网跑通 udpxy / msd_lite，再把组播清单里的 `rtp://` 替换成 `http://你的转播地址/rtp/` 后播放。
 
 ### 6. 想自己加频道
 

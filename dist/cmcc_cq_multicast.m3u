@@ -1,5 +1,5 @@
 #EXTM3U
-# 更新时间：2026-12-12 16:15:00（北京时间）
+# 更新时间：2026-12-12 17:18:37（北京时间）
 #EXTINF:-1 group-title="央视",CCTV1HD
 rtp://239.253.112.17:9000
 #EXTINF:-1 group-title="央视",CCTV2HD
@@ -60,6 +60,16 @@ rtp://239.253.112.224:9000
 rtp://239.253.112.226:9000
 #EXTINF:-1 group-title="央视",CGTN
 rtp://239.253.112.79:9000
+#EXTINF:-1 group-title="央视",CCTV11戏曲
+rtp://239.253.112.10:9000
+#EXTINF:-1 group-title="央视",CCTV15音乐
+rtp://239.253.112.12:9000
+#EXTINF:-1 group-title="央视",CCTV13新闻
+rtp://239.253.112.13:9000
+#EXTINF:-1 group-title="央视",CCTV17农业农村
+rtp://239.253.112.14:9000
+#EXTINF:-1 group-title="央视",CCTV4中文国际
+rtp://239.253.112.94:9000
 #EXTINF:-1 group-title="卫视",重庆卫视HD
 rtp://239.253.112.1:9000
 #EXTINF:-1 group-title="卫视",重庆卫视
@@ -160,6 +170,46 @@ rtp://239.253.112.236:9000
 rtp://239.253.112.235:9000
 #EXTINF:-1 group-title="卫视",湖北卫视
 rtp://239.253.112.243:9000
+#EXTINF:-1 group-title="卫视",江西卫视
+rtp://239.253.112.80:9000
+#EXTINF:-1 group-title="卫视",甘肃卫视
+rtp://239.253.112.92:9000
+#EXTINF:-1 group-title="卫视",山东教育卫视
+rtp://239.253.112.93:9000
+#EXTINF:-1 group-title="卫视",河南卫视
+rtp://239.253.112.96:9000
+#EXTINF:-1 group-title="卫视",新疆卫视
+rtp://239.253.112.97:9000
+#EXTINF:-1 group-title="卫视",青海卫视
+rtp://239.253.112.100:9000
+#EXTINF:-1 group-title="卫视",广西卫视
+rtp://239.253.112.126:9000
+#EXTINF:-1 group-title="卫视",云南卫视
+rtp://239.253.112.129:9000
+#EXTINF:-1 group-title="卫视",江苏卫视
+rtp://239.253.112.131:9000
+#EXTINF:-1 group-title="卫视",四川卫视
+rtp://239.253.112.134:9000
+#EXTINF:-1 group-title="卫视",辽宁卫视
+rtp://239.253.112.137:9000
+#EXTINF:-1 group-title="卫视",重庆卫视(备)
+rtp://239.253.112.138:9000
+#EXTINF:-1 group-title="卫视",江西卫视(备)
+rtp://239.253.112.139:9000
+#EXTINF:-1 group-title="卫视",天津卫视
+rtp://239.253.112.140:9000
+#EXTINF:-1 group-title="卫视",西藏卫视
+rtp://239.253.112.160:9000
+#EXTINF:-1 group-title="卫视",兵团卫视
+rtp://239.253.112.161:9000
+#EXTINF:-1 group-title="卫视",云南卫视(备)
+rtp://239.253.112.197:9000
+#EXTINF:-1 group-title="卫视",陕西卫视
+rtp://239.253.112.227:9000
+#EXTINF:-1 group-title="卫视",内蒙古卫视
+rtp://239.253.112.228:9000
+#EXTINF:-1 group-title="卫视",吉林卫视
+rtp://239.253.112.246:9000
 #EXTINF:-1 group-title="重庆本地",重庆影视HD
 rtp://239.253.112.3:9000
 #EXTINF:-1 group-title="重庆本地",重庆新闻HD
@@ -298,3 +348,45 @@ rtp://239.253.112.145:9000
 rtp://239.253.112.182:9000
 #EXTINF:-1 group-title="其他",纪实人文HD
 rtp://239.253.112.72:9000
+#EXTINF:-1 group-title="其他",CETV1
+rtp://239.253.112.83:9000
+#EXTINF:-1 group-title="其他",卡酷少儿
+rtp://239.253.112.85:9000
+#EXTINF:-1 group-title="其他",精彩影视
+rtp://239.253.112.86:9000
+#EXTINF:-1 group-title="其他",求索纪录
+rtp://239.253.112.87:9000
+#EXTINF:-1 group-title="其他",中央新影中学生
+rtp://239.253.112.95:9000
+#EXTINF:-1 group-title="其他",多彩文体4K
+rtp://239.253.112.102:9000
+#EXTINF:-1 group-title="其他",City都市剧场
+rtp://239.253.112.103:9000
+#EXTINF:-1 group-title="其他",City都市剧场2
+rtp://239.253.112.104:9000
+#EXTINF:-1 group-title="其他",生活时尚
+rtp://239.253.112.105:9000
+#EXTINF:-1 group-title="其他",游戏风云
+rtp://239.253.112.106:9000
+#EXTINF:-1 group-title="其他",东方财经
+rtp://239.253.112.107:9000
+#EXTINF:-1 group-title="其他",法治天地
+rtp://239.253.112.108:9000
+#EXTINF:-1 group-title="其他",金色学堂
+rtp://239.253.112.109:9000
+#EXTINF:-1 group-title="其他",动漫秀场
+rtp://239.253.112.111:9000
+#EXTINF:-1 group-title="其他",梨园频道
+rtp://239.253.112.112:9000
+#EXTINF:-1 group-title="其他",CHC家庭影院
+rtp://239.253.112.113:9000
+#EXTINF:-1 group-title="其他",CHC动作电影
+rtp://239.253.112.114:9000
+#EXTINF:-1 group-title="其他",CHC影迷电影
+rtp://239.253.112.115:9000
+#EXTINF:-1 group-title="其他",湖南广电
+rtp://239.253.112.130:9000
+#EXTINF:-1 group-title="其他",M视讯
+rtp://239.253.112.247:9000
+#EXTINF:-1 group-title="其他",睛彩青少
+rtp://239.253.112.250:9000

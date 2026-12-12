@@ -1,5 +1,5 @@
 #EXTM3U
-# 更新时间：2026-12-12 18:46:28（北京时间）
+# 更新时间：2026-12-12 19:07:07（北京时间）
 #EXTINF:-1 group-title="央视",CCTV1HD
 rtp://239.253.112.17:9000
 #EXTINF:-1 group-title="央视",CCTV2HD
@@ -72,8 +72,6 @@ rtp://239.253.112.14:9000
 rtp://239.253.112.94:9000
 #EXTINF:-1 group-title="卫视",重庆卫视HD
 rtp://239.253.112.1:9000
-#EXTINF:-1 group-title="卫视",重庆卫视
-rtp://239.253.112.200:9000
 #EXTINF:-1 group-title="卫视",四川卫视
 rtp://239.253.112.44:9000
 #EXTINF:-1 group-title="卫视",贵州卫视HD
@@ -192,7 +190,7 @@ rtp://239.253.112.131:9000
 rtp://239.253.112.134:9000
 #EXTINF:-1 group-title="卫视",辽宁卫视
 rtp://239.253.112.137:9000
-#EXTINF:-1 group-title="卫视",重庆卫视(备)
+#EXTINF:-1 group-title="卫视",重庆卫视4K(备)
 rtp://239.253.112.138:9000
 #EXTINF:-1 group-title="卫视",江西卫视(备)
 rtp://239.253.112.139:9000
@@ -232,26 +230,8 @@ rtp://239.253.112.11:9000
 rtp://239.253.112.15:9000
 #EXTINF:-1 group-title="重庆本地",重庆时尚购物HD
 rtp://239.253.112.31:9000
-#EXTINF:-1 group-title="重庆本地",重庆影视
-rtp://239.253.112.202:9000
-#EXTINF:-1 group-title="重庆本地",重庆新闻
-rtp://239.253.112.201:9000
-#EXTINF:-1 group-title="重庆本地",重庆社会与法
-rtp://239.253.112.203:9000
-#EXTINF:-1 group-title="重庆本地",重庆文体娱乐
-rtp://239.253.112.205:9000
-#EXTINF:-1 group-title="重庆本地",重庆时尚生活
-rtp://239.253.112.204:9000
-#EXTINF:-1 group-title="重庆本地",重庆少儿
-rtp://239.253.112.207:9000
-#EXTINF:-1 group-title="重庆本地",重庆新农村
-rtp://239.253.112.206:9000
-#EXTINF:-1 group-title="重庆本地",重庆科教
-rtp://239.253.112.208:9000
-#EXTINF:-1 group-title="重庆本地",重庆汽摩
+#EXTINF:-1 group-title="重庆本地",重庆汽摩HD(备)
 rtp://239.253.112.210:9000
-#EXTINF:-1 group-title="重庆本地",重庆时尚购物
-rtp://239.253.112.212:9000
 #EXTINF:-1 group-title="其他",IPTV3+
 rtp://239.253.112.74:9000
 #EXTINF:-1 group-title="其他",IPTV5+

@@ -1,39 +1,72 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: a0be0be9c06c505a7d3b47d805df2dd0_e38b194af5f711f195f5525400f8a581
-    ReservedCode1: CpwZdkZAlLcbZSv76y/HjJEaCottCfelboR+iaGHyE6gMI7NkWwpfkYDtXfgAsWGUY4IbFIOoqYoo9Xk9BCLdb13nRd4XNEHjK+Y+BTQSPureW2VVWJWAZnfZ6h18BASnPL+sdihyMt2W3B1di0wz5EPZnv4GB8wGKpPs6+p5aSRxLMDDC3KAXiRgik=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: a0be0be9c06c505a7d3b47d805df2dd0_e38b194af5f711f195f5525400f8a581
-    ReservedCode2: CpwZdkZAlLcbZSv76y/HjJEaCottCfelboR+iaGHyE6gMI7NkWwpfkYDtXfgAsWGUY4IbFIOoqYoo9Xk9BCLdb13nRd4XNEHjK+Y+BTQSPureW2VVWJWAZnfZ6h18BASnPL+sdihyMt2W3B1di0wz5EPZnv4GB8wGKpPs6+p5aSRxLMDDC3KAXiRgik=
----
-
 # 重庆移动 IPTV 直播源（自动更新）
 
-重庆移动 IPTV 直播源集合，由 GitHub Actions 每天定时抓取并生成可直接订阅的 m3u 清单。
+面向**重庆移动宽带**用户的 IPTV 直播源项目：自动抓取上游单播源、合并手工维护的组播清单，生成可直接订阅的 `m3u` 播放列表，并借 GitHub Actions 每天自动更新。
 
-> 单播源仅在**重庆移动宽带**下可达；组播源需处于**移动内网**并配合 **udpxy / msd_lite** 转单播后才能播放。
+> 单播源（`http://...m3u8`）只在重庆移动宽带下可达；组播源（`rtp://...`）需处于移动内网并配合 **udpxy / msd_lite** 转单播后才能播放。
 
-## 一、订阅地址
+---
 
-把下面的 `YOUR_GITHUB_USERNAME` / `YOUR_REPO` 替换成你自己的账号和仓库名。
+## 一、项目简介与原理
 
-| 用途 | 订阅地址 | 适用场景 |
+### 它解决什么问题
+
+IPTV 直播源地址经常变动，手工维护一份清单很快就会失效。本项目把「抓取 → 整理 → 生成 → 提交」整条链路交给脚本与 CI，你只需要订阅一个固定的 GitHub raw 链接，地址永不变，内容每天自动刷新。
+
+### 工作流程
+
+```
+上游单播源（多个 CDN 镜像，逐个尝试）
+        │  失败则顺延下一个 → 全部失败则沿用 dist 里的旧清单
+        ▼
+解析 m3u（#EXTINF 名称 + 下一行 URL）
+        │  URL 被上游截断（以 & 结尾）自动补 stbId=3
+        ▼
+按 URL 去重 → 按频道名分组排序
+        │
+        ├── 组播清单 sources/cmcc_cq_multicast.txt（人工维护，每行 名称,rtp://ip:port）
+        ▼
+可选可用性探测（--check，仅本地家宽使用）
+        ▼
+生成 dist/（单播 m3u、组播 m3u、合并 m3u、纯文本兜底清单）
+        ▼
+自动重写本 README 的统计块 → CI 提交推送
+```
+
+### 关键设计
+
+| 设计点 | 说明 |
+| --- | --- |
+| 零第三方依赖 | 只用 Python 标准库（`urllib` / `concurrent.futures` / `argparse` / `re`），Python 3.9+ 直接跑 |
+| 多源容错 | `config.json` 里配置多个镜像地址，任一成功即采用；全挂则回退到 `dist/cmcc_cq_unicast.txt` |
+| 探测可开关 | `--check` 只保留探测通过的频道；`--no-check` 全量保留（CI 使用） |
+| 不误删 | 探测后若全部失败，脚本会保留原清单并告警，避免一次网络抖动把频道清空 |
+| 统计自维护 | 第三节的数据统计块由脚本按 STATS 起止注释标记整段覆盖写入，无需人工更新 |
+
+---
+
+## 二、订阅地址
+
+仓库：`yangqh102/cq-iptv-sources`，分支：`main`
+
+| 文件 | 订阅地址 | 适用场景 |
 | --- | --- | --- |
-| 单播（推荐电视/盒子直接用） | `https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPO/main/dist/cmcc_cq_unicast.m3u` | 重庆移动宽带，无需内网 |
-| 组播（rtp:// 原始地址） | `https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPO/main/dist/cmcc_cq_multicast.m3u` | 内网 + udpxy/msd_lite |
-| 合并（单播 + 组播） | `https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPO/main/dist/cmcc_cq_all.m3u` | 一台设备内同时用 |
-| 纯文本清单 | `https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPO/main/dist/cmcc_cq_unicast.txt` | 自查 / 二次加工 |
+| 单播源 `cmcc_cq_unicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u` | **首选**。重庆移动宽带家庭网络下直接播放，无需内网和转播服务，电视/盒子/手机都能用 |
+| 组播源 `cmcc_cq_multicast.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_multicast.m3u` | 已在内网跑通 udpxy / msd_lite，且播放器支持 `rtp://` 协议（如部分 Kodi 场景） |
+| 合并清单 `cmcc_cq_all.m3u` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_all.m3u` | 单播与组播都想试的场合，一个链接包含全部频道 |
+| 纯文本清单 `cmcc_cq_unicast.txt` | `https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.txt` | 每行 `名称,URL`，便于自查、二次加工或喂给只吃 txt 的工具 |
 
-国内访问 GitHub raw 较慢时，可将域名换成加速前缀，例如
-`https://gh-proxy.com/https://raw.githubusercontent.com/...`。
+> 国内直连 raw.githubusercontent.com 可能较慢或被干扰，可在前面加加速前缀，例如
+> `https://gh-proxy.com/https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main/dist/cmcc_cq_unicast.m3u`。
 
-## 二、数据统计
+---
+
+## 三、数据统计
+
+> 本节由 `scripts/update.py` 自动写入，每次运行都会覆盖更新，**请勿手工编辑**标记之间的内容。
 
 <!-- STATS:BEGIN -->
 
-> 更新时间：2026-12-12 15:03:53（北京时间）  
+> 更新时间：2026-12-12 15:08:53（北京时间）  
 > 单播：**未探测**，共 132 条  
 > 组播：**149** 条
 
@@ -46,117 +79,228 @@ AIGC:
 
 <!-- STATS:END -->
 
-## 三、目录结构
+---
+
+## 四、电视端快速开始
+
+手机或电脑先复制对应订阅地址，再按下面的方式导入。推荐顺序：先用**单播**，单播不通再上组播方案。
+
+### TVBox（影视仓 / 蜂蜜影视等衍生版）
+
+1. 打开 TVBox → 进入「设置」→「配置地址」；
+2. 把单播订阅地址粘贴到配置地址输入框（部分版本由手机端「推送」写入）；
+3. 返回首页，选择「直播」即可看到频道列表。
+
+### Kodi
+
+1. 「设置」→「插件」→ 从库中安装 → 找到 **PVR IPTV Simple Client** 并启用；
+2. 打开插件「设置」→「General」→ `M3U Play List URL` 填入单播订阅地址；
+3. 「设置」→「PVR 和直播电视」→ 启用「PVR IPTV Simple Client」；
+4. 重启 Kodi，进入「电视」→「频道」。
+
+### IPTV Pro（Android 手机 / 电视盒子）
+
+1. 首页「播放列表」→ 右上角「+」→「添加 M3U URL」；
+2. 名称随意填，URL 粘贴单播订阅地址，保存；
+3. 等待解析完成，进入列表选择频道播放。
+
+### 导入后的注意事项
+
+- 单播地址是 `m3u8`（HLS），播放器需支持 HLS；老旧播放器可能只有声音或黑屏，换 TVBox / Kodi / IPTV Pro 一般正常。
+- 频道名带 `HD` 后缀通常画质更好但码率更高，宽带不足时优先选不带后缀的频道。
+- 第一次导入解析较慢属正常现象，频道数约一百多，解析完成后会缓存。
+
+---
+
+## 五、重庆本地台与组播转单播
+
+### 为什么需要转单播
+
+`rtp://239.x.x.x:9000` 是组播协议，普通播放器、Wi-Fi 设备基本都不支持，必须在内网有一台设备把组播「接」进来再转成普通 HTTP 流——这就是 udpxy 或 msd_lite 的作用。
+
+### 前提条件
+
+| 环节 | 要求 |
+| --- | --- |
+| 宽带 | 重庆移动，且已开通 IPTV 业务 |
+| 光猫 | IPTV 业务口与内网口打通，组播 VLAN 放通（常见做法是把 IPTV 口与内网口桥接，或让路由器做组播路由转发） |
+| 转播服务 | 路由器 / 软路由 / NAS 上运行 udpxy 或 msd_lite（`msd_lite` 端口常见 7088，`udpxy` 常见 4022） |
+
+### 地址改写规则
+
+把 `rtp://` 换成 `http://<转播服务地址>/rtp/` 前缀即可：
 
 ```
-cq-iptv-sources/
-├── .github/workflows/update.yml   # 每日自动更新
-├── scripts/update.py              # 唯一脚本：抓取 → 整理 → (可选) 探测 → 生成 → 刷新统计
-├── sources/cmcc_cq_multicast.txt  # 重庆移动组播清单，人工维护：名称,rtp://ip:port
-├── dist/                          # 生成物，随仓库提交
-├── config.json                    # 上游源、并发、超时等配置
-└── README.md
+rtp://239.253.112.17:9000  →  http://192.168.1.1:4022/rtp/239.253.112.17:9000
 ```
 
-## 四、本地运行
+### 用脚本批量生成模板
+
+不必手工改一百多条，脚本能一次生成：
 
 ```bash
-# 有探测：家庭宽带下用，只保留探测通过的频道
-python scripts/update.py --check
-
-# 无探测：保留全部条目（CI 用，或本机网络到不了上游时用）
-python scripts/update.py --no-check
-
-# 额外生成 udpxy 转单播清单
+# 指定你的 udpxy / msd_lite 地址
 python scripts/update.py --udpxy 192.168.1.1:4022
 
-# 覆盖探测参数
+# 或使用 config.json 中的 udpxy_template 配置值
+python scripts/update.py --udpxy
+```
+
+生成结果位于 `dist/cmcc_cq_unicast_udpxy.m3u`（未执行 `--udpxy` 时该文件不存在）。把它复制到内网设备可访问的位置，或按同样格式自行改写，即可作为订阅地址使用。
+
+> 该文件含你的内网地址，属本地生成物，无需提交到仓库。
+
+---
+
+## 六、本地运行
+
+在项目根目录执行：
+
+```bash
+# 家宽下推荐：抓取 + 探测，只保留真正可用的频道
+python scripts/update.py --check
+
+# 不做探测，全量保留（CI 用，或本机网络到不了上游时用）
+python scripts/update.py --no-check
+
+# 生成 udpxy 模板清单
+python scripts/update.py --udpxy 192.168.1.1:4022
+
+# 覆盖默认探测参数（超时秒数 / 并发数）
 python scripts/update.py --timeout 5 --workers 32
 ```
 
-零第三方依赖，Python 3.9+ 即可运行。
+| 参数 | 作用 |
+| --- | --- |
+| `--check` | 探测可用性，默认开启 |
+| `--no-check` | 跳过探测，保留全部条目 |
+| `--timeout N` | 覆盖 `config.json` 中的探测超时 |
+| `--workers N` | 覆盖探测并发数 |
+| `--udpxy [HOST:PORT]` | 额外生成组播转单播模板清单 |
 
-## 五、为什么 CI 用 `--no-check`
+退出码：抓取与生成均成功为 `0`；既无可用单播源、又无兜底清单时为 `1`。
 
-GitHub Actions 的机房在境外，重庆移动的单播源在境外**必然探测失败**，带 `--check` 跑会把所有频道误判为失效而删光。
-因此定时任务固定使用 `--no-check`：只做抓取、整理与生成，不做可达性判断。可用性判断请在你自己的重庆移动宽带下本地执行 `--check`。
+### Windows 本机定时
 
-## 六、Windows 本机定时更新
+用「任务计划程序」每天自动跑一次本地探测版：
 
-用「任务计划程序」每天调用一次本地探测版：
+1. 创建基本任务，触发器设为每天 05:00；
+2. 操作选「启动程序」，程序填 `python`，参数填 `scripts/update.py --check`，起始位置填项目根目录；
+3. 保存后可在「常规」中勾选「不管用户是否登录都要运行」。
 
-1. 打开「任务计划程序」→ 创建基本任务，触发器设为每天 05:00；
-2. 操作选择「启动程序」，程序填 `python`，参数填 `scripts/update.py --check`，起始位置填项目根目录；
-3. 保存后在「常规」中勾选「不管用户是否登录都要运行」（可选）。
+---
 
-## 七、组播转单播（电视上看组播的前提）
+## 七、GitHub Actions 自动更新
 
-光猫/路由器侧：开通 IPTV 业务口，把组播 VLAN 打通（常见做法是把 IPTV 口与内网口做桥接或做组播路由转发）。
-内网侧：在路由器或软路由上跑 **udpxy** 或 **msd_lite**（`msd_lite` 端口常配 7088）。
+工作流文件：`.github/workflows/update.yml`
 
-跑起来后把组播地址做一次改写即可：
+| 项 | 配置 |
+| --- | --- |
+| 触发 | 定时 `cron: '30 20 * * *'`（UTC 20:30 = **北京时间每天 04:30**）＋ 手动 `workflow_dispatch` |
+| 运行环境 | `ubuntu-latest` + Python 3.11，**不装任何依赖** |
+| 执行命令 | `python scripts/update.py --no-check` |
+| 提交方式 | 原生 git 提交并推送，提交信息 `chore: update sources <日期>` |
+| 权限 | 工作流声明 `permissions: contents: write` |
 
-- udpxy：`rtp://239.253.112.17:9000` → `http://192.168.1.1:4022/rtp/239.253.112.17:9000`
-- 也可以直接让脚本帮你生成模板清单：
+### 为什么 CI 固定用 `--no-check`
 
-```bash
-python scripts/update.py --udpxy 192.168.1.1:4022
+GitHub 的机房在境外，而重庆移动的单播源只对**重庆移动网内 IP**开放。境外节点去探测，结果必然是「全部失败」，若 CI 带 `--check`，每天都会把整个频道清单误判为失效后清空。
+
+所以分工明确：
+
+- **CI（境外）**：只做抓取、整理、生成，不做可达性判断 —— `--no-check`；
+- **本地（重庆移动宽带）**：需要真实可用性判断时，自己跑 `--check`。
+
+### 手动触发一次
+
+仓库 `Actions` 页 → 左侧选 `Update IPTV Sources` → `Run workflow`。跑完会看到一次自动提交，`dist/` 与 README 统计块随之更新。
+
+---
+
+## 八、目录结构
+
+```
+cq-iptv-sources/
+├── .github/
+│   └── workflows/
+│       └── update.yml             # 每日 04:30（北京时间）自动更新工作流
+├── scripts/
+│   └── update.py                  # 唯一脚本：抓取 → 整理 → (可选)探测 → 生成 → 刷新统计
+├── sources/
+│   └── cmcc_cq_multicast.txt      # 组播清单，人工维护：每行 名称,rtp://ip:port
+├── dist/                          # 生成物，随仓库提交
+│   ├── cmcc_cq_unicast.m3u        # 单播
+│   ├── cmcc_cq_multicast.m3u      # 组播
+│   ├── cmcc_cq_all.m3u            # 单播 + 组播合并
+│   └── cmcc_cq_unicast.txt        # 纯文本兜底清单（名称,URL）
+├── config.json                    # 上游源列表、并发、超时、udpxy 模板
+├── requirements.txt               # 零依赖声明（执行 pip install 无实际安装）
+├── .gitignore
+└── README.md
 ```
 
-生成的模板位于 `dist/cmcc_cq_unicast_udpxy.m3u`（如未执行 `--udpxy` 则不存在），把其中的 IP 和端口改成你自己的 udpxy/msd_lite 地址即可订阅。
+改上游源、调探测并发、改 udpxy 默认地址，都只需要动 `config.json`，不用改代码。
 
-## 八、分组说明
+---
 
-脚本按频道名自动打 `group-title`：
+## 九、分组规则
 
-| 分组 | 判定规则 |
+脚本按频道名自动写入 `group-title`，同一分组内保持原始顺序：
+
+| 分组 | 判定规则（自上而下匹配，命中即止） |
 | --- | --- |
-| 央视 | 名称以 `CCTV` / `CGTN` 开头 |
+| 央视 | 名称以 `CCTV` 或 `CGTN` 开头 |
 | 卫视 | 名称包含「卫视」 |
-| 重庆本地 | 名称以「重庆」开头或包含 `CQTV` |
-| 其他 | 以上都不满足 |
+| 重庆本地 | 名称以「重庆」开头，或包含 `CQTV` |
+| 其他 | 以上都不满足（剧场、少儿动画、纪实、购物等） |
 
-输出顺序固定为 央视 → 卫视 → 重庆本地 → 其他，组内保持原始顺序。
+输出顺序固定为 **央视 → 卫视 → 重庆本地 → 其他**。
 
-## 九、免责声明
+> 说明：因为「卫视」规则先于「重庆本地」，`重庆卫视` 会被归入卫视组；纯本地频道（重庆新闻、重庆影视、重庆社会与法 等）归入重庆本地组。
+
+想调整分组，改 `scripts/update.py` 里的 `classify()` 与 `GROUP_ORDER` 即可。
+
+---
+
+## 十、常见问题
+
+### 1. 有些频道打不开怎么办
+
+按失效规模分级处理：
+
+| 情况 | 判断 | 处理方式 |
+| --- | --- | --- |
+| 少量频道失效（几条到十几条） | 上游个别流下线，属正常波动 | 无需处理，等次日自动更新；急用可在本地跑 `--check` 拿一份干净清单 |
+| 大批频道失效（半数以上） | 上游换了地址或被限流 | 改 `config.json` 的 `unicast_sources` 换一个可用上游；或用本地 `--check` 生成的 `dist/` 覆盖仓库 |
+| 全部失效 | 要么不在移动网络内，要么上游全挂 | 先确认自己的网络；再手动打开上游 m3u 看是否还有内容；若上游已死，改 `unicast_sources` 或等它恢复 |
+
+`dist/cmcc_cq_unicast.txt` 是兜底清单：上游全部抓取失败时脚本会沿用它，防止生成空文件。
+
+### 2. 在国外 / 外地能用吗
+
+不能。单播源只对重庆移动宽带开放，境外或其它运营商访问会超时。这是源本身的限制，不是脚本或仓库的问题。
+
+### 3. Actions 跑了但没提交，报权限错误
+
+到仓库 `Settings → Actions → General → Workflow permissions`，选择 **Read and write permissions** 并保存。工作流虽然声明了 `contents: write`，但仓库级开关仍需打开，否则默认只读令牌推送会失败。
+
+### 4. 统计块为什么不能手改
+
+第三节统计块由 STATS 起止注释标记界定，标记之间是脚本的输出区，每次运行都会整段覆盖。要改展示格式，改 `scripts/update.py` 的 `render_stats()`，不要直接改 README。
+
+### 5. 组播频道全是黑的
+
+说明播放器拿到的还是 `rtp://` 地址，或者没有可用的转播服务。请按「五、重庆本地台与组播转单播」先跑通 udpxy / msd_lite，再用 `--udpxy` 生成的 http 地址播放。
+
+### 6. 想自己加频道
+
+- 组播频道：编辑 `sources/cmcc_cq_multicast.txt`，每行 `名称,rtp://ip:port`，空行和 `#` 注释会被忽略；
+- 单播频道：改 `config.json` 的 `unicast_sources`（换上游），或在下游自行拼接。
+
+---
+
+## 十一、免责声明
 
 本项目所有直播源均收集自公开渠道，仅供个人学习与技术测试使用，请勿用于商业用途或公开传播。
-如有侵权，请联系删除，本项目将在 24 小时内移除相关内容。请在下载/使用后 24 小时内删除。
 
-## 十、上传到 GitHub
-
-### 方式一：命令行（推荐）
-
-先在 GitHub 网页上新建一个**空仓库**：`New repository` → 填仓库名（例如 `cq-iptv-sources`）→ 可见性按需选 Public（Public 才能用 raw 链接直接订阅）→ **不要勾选** `Add a README file`、`.gitignore`、`license`，保持仓库完全为空，否则后面 push 会因历史冲突被拒。
-
-然后在项目根目录（`cq-iptv-sources/`，即包含 `config.json` 的那一层）执行：
-
-```bash
-git init
-git add -A
-git commit -m "init: 重庆移动 IPTV 直播源自动更新"
-git branch -M main
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO.git
-git push -u origin main
-```
-
-推送时若要求认证，密码处请填写 **Personal Access Token**（GitHub 已不支持账号密码推送）。Token 在 `Settings → Developer settings → Personal access tokens` 生成，勾选 `repo` 权限即可。
-
-### 方式二：网页上传
-
-1. 在空仓库页面点击 `uploading an existing file`（或 `Add file → Upload files`）；
-2. 把整个 `cq-iptv-sources` 文件夹里的内容**全部拖入**上传区（注意是文件夹里的内容，不是外层文件夹本身）；
-3. `.github` 是隐藏目录，Windows 资源管理器需先在「查看」中勾选「隐藏的项目」才能看到并拖入——**漏掉 `.github/workflows/update.yml` 定时任务就不会运行**；
-4. 填写提交说明后点击 `Commit changes`。
-
-网页上传对单次文件数量和大小有限制，本项目体积很小，通常没有影响。
-
-### 上传后必做两步
-
-1. 进入仓库 `Settings → Actions → General`，在 `Workflow permissions` 中选择 **Read and write permissions** 并保存；否则 Actions 用默认令牌推送提交会失败（`.github/workflows/update.yml` 已声明 `permissions: contents: write`，但仓库级开关仍需打开）。
-2. 进入 `Actions` 页，左侧选中 `Update IPTV Sources`，点击 `Run workflow` 手动跑一次，确认能正常生成并提交 `dist/` 变更。之后每天北京时间 04:30 会自动执行。
-
-### 最后一步：替换订阅占位符
-
-仓库跑通后，回到本文「一、订阅地址」表格，把地址中的 `YOUR_GITHUB_USERNAME` 与 `YOUR_REPO` 替换成你真实的账号名和仓库名，得到的链接即可直接填入电视端播放器（如 Televizo、IPTV Pro、TiviMate）或路由器的订阅栏。
-*（内容由AI生成，仅供参考）*
+如有侵权，请联系仓库作者删除，本项目将在 24 小时内移除相关内容。请在下载或使用后 24 小时内删除。

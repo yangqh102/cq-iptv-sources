@@ -14,3 +14,6 @@ Thumbs.db
 # 本地临时产物
 *.log
 tmp/
+
+# 本地生成物（发布目录为 feeds/，由 CI 生成并入库）
+dist/

@@ -284,6 +284,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=None, help="探测超时秒数")
     parser.add_argument("--workers", type=int, default=None, help="探测并发数")
     parser.add_argument(
+        "--out",
+        default=None,
+        metavar="DIR",
+        help="输出目录，覆盖 config.json 的 dist_dir（默认 dist）",
+    )
+    parser.add_argument(
         "--udpxy",
         nargs="?",
         const="__config__",
@@ -298,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     workers = int(args.workers if args.workers is not None else check_cfg.get("workers", 24))
     magic = check_cfg.get("magic", "#EXTM3U")
 
-    dist_dir = ROOT / config.get("dist_dir", "dist")
+    dist_dir = ROOT / (args.out or config.get("dist_dir", "dist"))
     dist_dir.mkdir(parents=True, exist_ok=True)
     fallback = dist_dir / "cmcc_cq_unicast.txt"
 

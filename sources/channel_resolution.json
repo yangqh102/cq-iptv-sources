@@ -1,0 +1,1225 @@
+{
+ "_comment": "离线分辨率表：由本地 ffprobe 实测生成，供 CI 排序与命名使用；键为完整播放 URL。",
+ "urls": {
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111001/1.m3u8?channel-id=ystenlive&Contentid=100000000100111001&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111002/1.m3u8?channel-id=ystenlive&Contentid=100000000100111002&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111003/1.m3u8?channel-id=ystenlive&Contentid=100000000100111003&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111004/1.m3u8?channel-id=ystenlive&Contentid=100000000100111004&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111005/1.m3u8?channel-id=ystenlive&Contentid=100000000100111005&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111006/1.m3u8?channel-id=ystenlive&Contentid=100000000100111006&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111007/1.m3u8?channel-id=ystenlive&Contentid=100000000100111007&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111008/1.m3u8?channel-id=ystenlive&Contentid=100000000100111008&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111009/1.m3u8?channel-id=ystenlive&Contentid=100000000100111009&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111010/1.m3u8?channel-id=ystenlive&Contentid=100000000100111010&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111011/1.m3u8?channel-id=ystenlive&Contentid=100000000100111011&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111012/1.m3u8?channel-id=ystenlive&Contentid=100000000100111012&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111013/1.m3u8?channel-id=ystenlive&Contentid=100000000100111013&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111014/1.m3u8?channel-id=ystenlive&Contentid=100000000100111014&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111015/1.m3u8?channel-id=ystenlive&Contentid=100000000100111015&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111016/1.m3u8?channel-id=ystenlive&Contentid=100000000100111016&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111017/1.m3u8?channel-id=ystenlive&Contentid=100000000100111017&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111018/1.m3u8?channel-id=ystenlive&Contentid=100000000100111018&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111019/1.m3u8?channel-id=ystenlive&Contentid=100000000100111019&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111020/1.m3u8?channel-id=ystenlive&Contentid=100000000100111020&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111021/1.m3u8?channel-id=ystenlive&Contentid=100000000100111021&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111022/1.m3u8?channel-id=ystenlive&Contentid=100000000100111022&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111023/1.m3u8?channel-id=ystenlive&Contentid=100000000100111023&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111024/1.m3u8?channel-id=ystenlive&Contentid=100000000100111024&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111025/1.m3u8?channel-id=ystenlive&Contentid=100000000100111025&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111026/1.m3u8?channel-id=ystenlive&Contentid=100000000100111026&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111027/1.m3u8?channel-id=ystenlive&Contentid=100000000100111027&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111028/1.m3u8?channel-id=ystenlive&Contentid=100000000100111028&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111029/1.m3u8?channel-id=ystenlive&Contentid=100000000100111029&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111030/1.m3u8?channel-id=ystenlive&Contentid=100000000100111030&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111031/1.m3u8?channel-id=ystenlive&Contentid=100000000100111031&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111032/1.m3u8?channel-id=ystenlive&Contentid=100000000100111032&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111033/1.m3u8?channel-id=ystenlive&Contentid=100000000100111033&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111034/1.m3u8?channel-id=ystenlive&Contentid=100000000100111034&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111035/1.m3u8?channel-id=ystenlive&Contentid=100000000100111035&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111036/1.m3u8?channel-id=ystenlive&Contentid=100000000100111036&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111037/1.m3u8?channel-id=ystenlive&Contentid=100000000100111037&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111038/1.m3u8?channel-id=ystenlive&Contentid=100000000100111038&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111039/1.m3u8?channel-id=ystenlive&Contentid=100000000100111039&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111040/1.m3u8?channel-id=ystenlive&Contentid=100000000100111040&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111041/1.m3u8?channel-id=ystenlive&Contentid=100000000100111041&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111042/1.m3u8?channel-id=ystenlive&Contentid=100000000100111042&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111043/1.m3u8?channel-id=ystenlive&Contentid=100000000100111043&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111044/1.m3u8?channel-id=ystenlive&Contentid=100000000100111044&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111045/1.m3u8?channel-id=ystenlive&Contentid=100000000100111045&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111046/1.m3u8?channel-id=ystenlive&Contentid=100000000100111046&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111047/1.m3u8?channel-id=ystenlive&Contentid=100000000100111047&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111049/1.m3u8?channel-id=ystenlive&Contentid=100000000100111049&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111050/1.m3u8?channel-id=ystenlive&Contentid=100000000100111050&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111051/1.m3u8?channel-id=ystenlive&Contentid=100000000100111051&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111052/1.m3u8?channel-id=ystenlive&Contentid=100000000100111052&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111053/1.m3u8?channel-id=ystenlive&Contentid=100000000100111053&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111054/1.m3u8?channel-id=ystenlive&Contentid=100000000100111054&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111055/1.m3u8?channel-id=ystenlive&Contentid=100000000100111055&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111056/1.m3u8?channel-id=ystenlive&Contentid=100000000100111056&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111057/1.m3u8?channel-id=ystenlive&Contentid=100000000100111057&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111058/1.m3u8?channel-id=ystenlive&Contentid=100000000100111058&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111059/1.m3u8?channel-id=ystenlive&Contentid=100000000100111059&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111060/1.m3u8?channel-id=ystenlive&Contentid=100000000100111060&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111061/1.m3u8?channel-id=ystenlive&Contentid=100000000100111061&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111063/1.m3u8?channel-id=ystenlive&Contentid=100000000100111063&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111064/1.m3u8?channel-id=ystenlive&Contentid=100000000100111064&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111065/1.m3u8?channel-id=ystenlive&Contentid=100000000100111065&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111066/1.m3u8?channel-id=ystenlive&Contentid=100000000100111066&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111067/1.m3u8?channel-id=ystenlive&Contentid=100000000100111067&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111068/1.m3u8?channel-id=ystenlive&Contentid=100000000100111068&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111069/1.m3u8?channel-id=ystenlive&Contentid=100000000100111069&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111070/1.m3u8?channel-id=ystenlive&Contentid=100000000100111070&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111071/1.m3u8?channel-id=ystenlive&Contentid=100000000100111071&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111072/1.m3u8?channel-id=ystenlive&Contentid=100000000100111072&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111073/1.m3u8?channel-id=ystenlive&Contentid=100000000100111073&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111074/1.m3u8?channel-id=ystenlive&Contentid=100000000100111074&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111075/1.m3u8?channel-id=ystenlive&Contentid=100000000100111075&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111076/1.m3u8?channel-id=ystenlive&Contentid=100000000100111076&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111077/1.m3u8?channel-id=ystenlive&Contentid=100000000100111077&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111078/1.m3u8?channel-id=ystenlive&Contentid=100000000100111078&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111079/1.m3u8?channel-id=ystenlive&Contentid=100000000100111079&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111081/1.m3u8?channel-id=ystenlive&Contentid=100000000100111081&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111082/1.m3u8?channel-id=ystenlive&Contentid=100000000100111082&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111084/1.m3u8?channel-id=ystenlive&Contentid=100000000100111084&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111085/1.m3u8?channel-id=ystenlive&Contentid=100000000100111085&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111086/1.m3u8?channel-id=ystenlive&Contentid=100000000100111086&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111087/1.m3u8?channel-id=ystenlive&Contentid=100000000100111087&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111088/1.m3u8?channel-id=ystenlive&Contentid=100000000100111088&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111089/1.m3u8?channel-id=ystenlive&Contentid=100000000100111089&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111090/1.m3u8?channel-id=ystenlive&Contentid=100000000100111090&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111091/1.m3u8?channel-id=ystenlive&Contentid=100000000100111091&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111093/1.m3u8?channel-id=ystenlive&Contentid=100000000100111093&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111094/1.m3u8?channel-id=ystenlive&Contentid=100000000100111094&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111098/1.m3u8?channel-id=ystenlive&Contentid=100000000100111098&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111099/1.m3u8?channel-id=ystenlive&Contentid=100000000100111099&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111100/1.m3u8?channel-id=ystenlive&Contentid=100000000100111100&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111101/1.m3u8?channel-id=ystenlive&Contentid=100000000100111101&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111102/1.m3u8?channel-id=ystenlive&Contentid=100000000100111102&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "hevc"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111103/1.m3u8?channel-id=ystenlive&Contentid=100000000100111103&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "hevc"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111104/1.m3u8?channel-id=ystenlive&Contentid=100000000100111104&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111107/1.m3u8?channel-id=ystenlive&Contentid=100000000100111107&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/100000000100111211/1.m3u8?channel-id=ystenlive&Contentid=100000000100111211&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000002000009569/1.m3u8?channel-id=ystenlive&Contentid=1000000002000009569&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000005000266002/1.m3u8?channel-id=ystenlive&Contentid=1000000005000266002&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000005000266005/1.m3u8?channel-id=ystenlive&Contentid=1000000005000266005&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000005000266006/1.m3u8?channel-id=ystenlive&Contentid=1000000005000266006&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000006000280001/1.m3u8?channel-id=ystenlive&Contentid=1000000006000280001&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000006000280002/1.m3u8?channel-id=ystenlive&Contentid=1000000006000280002&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000006000280003/1.m3u8?channel-id=ystenlive&Contentid=1000000006000280003&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/1000000006000280004/1.m3u8?channel-id=ystenlive&Contentid=1000000006000280004&livemode=1&stbId=3": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/6000000006000020630/1.m3u8?channel-id=ystenlive&Contentid=6000000006000020630&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "http://ltccq.cqa.bcs.ottcn.com/000000001666/6000000006000070630/1.m3u8?channel-id=ystenlive&Contentid=6000000006000070630&livemode=1&stbId=3": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.100:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.102:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.103:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.104:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.105:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.106:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.107:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.108:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.109:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.10:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.111:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.112:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.113:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.114:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.115:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.11:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.126:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.129:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.12:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.130:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.131:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.134:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.136:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.137:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.138:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.139:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.13:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.140:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.14:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.160:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.161:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.162:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.163:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.164:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.166:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.167:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.168:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.169:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.16:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.170:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.171:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.172:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.173:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.174:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.175:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.176:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.177:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.17:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.181:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.183:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.186:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.187:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.189:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.18:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.190:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.191:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.192:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.193:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.194:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.195:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.196:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.197:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.19:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.1:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.20:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.210:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.21:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.227:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.228:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.22:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.23:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.246:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.247:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.248:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.249:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.24:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.250:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.25:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.26:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.27:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.29:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.2:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.31:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.32:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.36:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.37:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.38:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.39:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.3:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.40:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.41:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.42:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.43:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.44:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.45:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.47:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.48:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.49:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.4:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.51:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.52:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.54:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.56:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.58:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.59:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.5:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.60:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.61:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.62:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.64:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.66:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.67:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.68:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.6:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.72:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.73:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.74:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.75:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.76:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.77:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.79:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.7:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.80:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.83:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.85:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.86:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.87:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.88:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.8:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.92:9000": {
+   "w": 3840,
+   "h": 2160,
+   "codec": "hevc"
+  },
+  "rtp://239.253.112.93:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.94:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.95:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.96:9000": {
+   "w": 720,
+   "h": 576,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.97:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  },
+  "rtp://239.253.112.9:9000": {
+   "w": 1920,
+   "h": 1080,
+   "codec": "h264"
+  }
+ }
+}

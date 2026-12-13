@@ -8,6 +8,10 @@
   "multicast_file": "sources/cmcc_cq_multicast.txt",
   "dist_dir": "dist",
   "proxy_prefix": "https://gh-proxy.com/",
+  "lines": {
+    "collapse_same_resolution": true,
+    "prefer": "h264_then_multicast"
+  },
   "check": {
     "timeout": 8,
     "workers": 24,

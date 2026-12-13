@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """重庆移动 IPTV 直播源自动更新脚本。
 
-流程：抓取上游单播源 -> 整理分类 -> (可选) 探测可用性 -> 生成 dist 产物 -> 刷新 README 统计块 -> 为 README 订阅地址补加速前缀。
+流程：抓取上游单播源 -> 整理分类 -> 同频道多线路聚合 -> (可选) 探测可用性 -> 生成 dist 产物 -> 刷新 README 统计块 -> 为 README 订阅地址补加速前缀。
 
 零第三方依赖，仅使用 Python 3.9+ 标准库。
 
@@ -34,6 +34,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -58,6 +59,40 @@ RAW_SUB_BASE = "https://raw.githubusercontent.com/yangqh102/cq-iptv-sources/main
 BEIJING = timezone(timedelta(hours=8))
 
 MULTICAST_LINE_RE = re.compile(r"^(?P<name>.+?)\s*,\s*(?P<url>rtp://\S+)\s*$")
+
+RESOLUTION_FILE = "sources/channel_resolution.json"
+
+# 名称尾部标记：线路标记、画质/备用/测试标记，会逐层剥离得到「基准频道名」
+LINE_TAG_RE = re.compile(r"\s*[·・]\s*线路\s*\d+\s*$")
+NAME_MARK_RE = re.compile(
+    r"(?:[（(【\[](?:备|备用|备线|测试|测试源|测试信号)[)）】\]]|UHD|FHD|HD|8K|4K|高清|超清|标清)\s*$",
+    re.IGNORECASE,
+)
+# CCTV 编号统一：CCTV-1 / CCTV 1 / CCTV01 -> CCTV1，CCTV5+ 保留加号
+CCTV_RE = re.compile(r"^CCTV[\s\-_·]*0*(\d{1,3})\s*(\+)?", re.IGNORECASE)
+NAME_EDGE_CHARS = " \t-·_、｜|"
+
+# 同分辨率时编码优先级：h264 优于 hevc，其余（含未知）排在后面
+CODEC_RANK = {"h264": 0, "avc": 0, "h265": 1, "hevc": 1}
+CODEC_RANK_UNKNOWN = 2
+
+RESOLUTION_4K = 2160
+RESOLUTION_HD = 1080
+
+# 同分辨率档内选择「胜者线路」的优先规则，由 config.json 的 lines.prefer 指定
+PREFER_DEFAULT = "h264_then_multicast"
+PREFER_ORDERS = {
+    "h264_then_multicast": ("codec", "rtp", "order"),
+    "multicast_then_h264": ("rtp", "codec", "order"),
+    "order": ("order",),
+}
+
+# 线路来源类型：组播（rtp）与单播（http）在 all 清单中各自独立去重、并存输出
+SOURCE_MULTICAST = "multicast"
+SOURCE_UNICAST = "unicast"
+SOURCE_ORDER = (SOURCE_MULTICAST, SOURCE_UNICAST)
+# 同一频道组播与单播并存且重名时，给单播线路追加的后缀
+SUFFIX_UNICAST = "(单播)"
 
 
 # --------------------------------------------------------------------------- #
@@ -161,6 +196,279 @@ def dedup_by_url(entries: list[tuple[str, str]]) -> list[tuple[str, str]]:
 
 
 # --------------------------------------------------------------------------- #
+# 频道名归一 / 分辨率表 / 多线路聚合
+# --------------------------------------------------------------------------- #
+def clean_name(text: str) -> str:
+    """去掉首尾空白与 - · _ 等连接符号。"""
+    return text.strip().strip(NAME_EDGE_CHARS).strip()
+
+
+def normalize_channel_name(name: str) -> str:
+    """归一为「基准频道名」：剥离线路标记与画质/备用/测试标记，统一 CCTV 编号。
+
+    例：`CCTV5+HD(备)` -> `CCTV5+`；`重庆卫视4K(备)` -> `重庆卫视`；
+        `CCTV-1` / `CCTV 1` -> `CCTV1`；`云南卫视 ·线路2` -> `云南卫视`。
+    归一结果同时用于分组、tvg-id 与多线路聚合，不改变播放名称。
+    """
+    original = str(name or "")
+    text = LINE_TAG_RE.sub("", original)
+    for _ in range(6):  # 逐层剥离：`重庆卫视4K(备)` 先掉「(备)」再掉「4K」
+        trimmed = clean_name(NAME_MARK_RE.sub("", text))
+        if trimmed == text:
+            break
+        text = trimmed
+    text = clean_name(text)
+
+    matched = CCTV_RE.match(text)
+    if matched:
+        tail = text[matched.end():].strip()
+        text = "CCTV%d%s%s" % (
+            int(matched.group(1)),
+            "+" if matched.group(2) else "",
+            tail,
+        )
+    return text or clean_name(original) or original.strip()
+
+
+def load_resolution_table(path: Path | None = None) -> dict[str, dict]:
+    """读取离线分辨率表 sources/channel_resolution.json。
+
+    表结构：{"_comment": ..., "urls": {"<完整URL>": {"w":宽, "h":高, "codec":编码}}}。
+    该表由本地实测生成，CI 使用 --no-check 时只读本地文件、不联网探测；
+    文件缺失或损坏时返回空表，全部按「未知分辨率」兜底。
+    """
+    target = Path(path) if path else (ROOT / RESOLUTION_FILE)
+    if not target.exists():
+        print("[WARN] 未找到分辨率表 %s，全部按未知分辨率处理" % target, file=sys.stderr)
+        return {}
+    try:
+        data = json.loads(target.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        print(
+            "[WARN] 分辨率表读取失败 %s（%s），全部按未知分辨率处理" % (target, exc),
+            file=sys.stderr,
+        )
+        return {}
+    urls = data.get("urls") if isinstance(data, dict) else None
+    if not isinstance(urls, dict):
+        return {}
+    return {
+        str(key).strip(): value
+        for key, value in urls.items()
+        if isinstance(value, dict)
+    }
+
+
+def split_url_key(url: str) -> str:
+    """取「协议 + 主机 + 路径」作为宽松匹配键，忽略查询串差异。"""
+    text = str(url or "").strip()
+    parsed = urlsplit(text)
+    if not parsed.scheme or not parsed.netloc:
+        return text
+    return "%s://%s%s" % (parsed.scheme, parsed.netloc, parsed.path)
+
+
+def build_resolution_index(
+    table: dict[str, dict]
+) -> tuple[dict[str, dict], dict[str, dict]]:
+    """把分辨率表编译成 (精确索引, 宽松索引)，宽松索引忽略查询串差异。"""
+    exact: dict[str, dict] = {}
+    loose: dict[str, dict] = {}
+    for key, value in table.items():
+        exact[key] = value
+        loose.setdefault(split_url_key(key), value)
+    return exact, loose
+
+
+def resolution_of(url: str, exact: dict[str, dict], loose: dict[str, dict]) -> dict:
+    """查某条线路的分辨率信息，表里没有则返回空字典（视为未知）。"""
+    return exact.get(str(url).strip()) or loose.get(split_url_key(url)) or {}
+
+
+def resolution_height(info: dict) -> int:
+    """取分辨率高度（像素），未知返回 0。"""
+    try:
+        return int(info.get("h") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def codec_rank(info: dict) -> int:
+    """编码优先级：h264 优于 hevc，未知编码排最后。"""
+    return CODEC_RANK.get(str(info.get("codec") or "").lower(), CODEC_RANK_UNKNOWN)
+
+
+def spec_label(base_name: str, height: int) -> str:
+    """按分辨率给主线路加规格后缀：2160 -> ` 4K`（带前置空格），1080 -> `HD`，其余不加。
+
+    4K 前缀空格是为了避免与频道编号粘连（`CCTV16 4K` 而不是 `CCTV164K`）；
+    HD 维持紧凑写法（`CCTV1HD`），与既有清单保持一致。
+    """
+    upper = base_name.upper()
+    if height >= RESOLUTION_4K:
+        return "" if "4K" in upper else " 4K"
+    if height >= RESOLUTION_HD:
+        return "" if upper.endswith("HD") else "HD"
+    return ""
+
+
+def channel_base(name: str) -> str:
+    """显示名 -> 基准频道名（写 tvg-id 用）：先剥离 `(单播)` 来源后缀再归一。"""
+    text = str(name).strip()
+    if text.endswith(SUFFIX_UNICAST):
+        text = text[: -len(SUFFIX_UNICAST)].strip()
+    return normalize_channel_name(text)
+
+
+def prefer_key(url: str, info: dict, prefer: str) -> tuple[int, ...]:
+    """同分辨率档内选「胜者线路」的比较键，键越小越优先。
+
+    - `h264_then_multicast`（默认）：编码 h264 优先 > 组播 rtp 优先 > 原清单顺序；
+    - `multicast_then_h264`：组播 rtp 优先 > 编码 h264 优先 > 原清单顺序；
+    - `order`：完全按原清单顺序。
+    未知取值退回默认规则。
+    """
+    order = PREFER_ORDERS.get(prefer) or PREFER_ORDERS[PREFER_DEFAULT]
+    key: list[int] = []
+    for token in order:
+        if token == "codec":
+            key.append(codec_rank(info))
+        elif token == "rtp":
+            key.append(0 if str(url).strip().lower().startswith("rtp") else 1)
+        else:  # "order" 占位，实际由调用处的原下标体现
+            key.append(0)
+    return tuple(key)
+
+
+def source_of(url: str) -> str:
+    """判定线路来源类型：rtp/udp 视为组播，其余 http(s) 视为单播。"""
+    text = str(url).strip().lower()
+    if text.startswith("rtp://") or text.startswith("udp://"):
+        return SOURCE_MULTICAST
+    return SOURCE_UNICAST
+
+
+def _aggregate_bucket(
+    base: str,
+    lines: list[tuple[str, str]],
+    infos: list[dict],
+    collapse: bool,
+    prefer: str,
+) -> list[tuple[str, str, int, int]]:
+    """单个"频道 + 来源类型"桶内部的聚合。
+
+    返回 [(显示名, URL, 分辨率高度, 桶内原始下标)]，供上层做跨桶统一排序与命名。
+    """
+    ranked = sorted(
+        range(len(lines)),
+        key=lambda i: (
+            -resolution_height(infos[i]),
+            codec_rank(infos[i]),
+            i,
+        ),
+    )
+    if not collapse:
+        primary = base + spec_label(base, resolution_height(infos[ranked[0]]))
+        return [
+            (
+                primary if rank == 0 else "%s ·线路%d" % (primary, rank + 1),
+                lines[idx][1],
+                resolution_height(infos[idx]),
+                idx,
+            )
+            for rank, idx in enumerate(ranked)
+        ]
+
+    # 按分辨率档分组（档位从高到低），每档用 prefer 规则选出唯一胜者
+    heights = sorted({resolution_height(infos[i]) for i in ranked}, reverse=True)
+    picked: list[tuple[str, str, int, int]] = []
+    for height in heights:
+        candidates = [i for i in ranked if resolution_height(infos[i]) == height]
+        best = min(
+            candidates,
+            key=lambda i: prefer_key(lines[i][1], infos[i], prefer) + (i,),
+        )
+        picked.append(
+            (base + spec_label(base, height), lines[best][1], height, best)
+        )
+    return picked
+
+
+def aggregate_lines(
+    entries: list[tuple[str, str]],
+    exact: dict[str, dict],
+    loose: dict[str, dict],
+    collapse: bool = True,
+    prefer: str = PREFER_DEFAULT,
+    cross_source: bool = False,
+) -> list[tuple[str, str]]:
+    """同节目多线路聚合：按基准频道名分组，组内按分辨率排序后决定保留哪些线路。
+
+    - 排序：分辨率降序（2160 > 1080 > 720/576 > 未知）> h264 优于 hevc > 原清单顺序；
+    - `cross_source=False`（默认，用于 all 清单）：桶按「基准频道名 + 来源类型」
+      （rtp 组播 / http 单播）划分，各桶内部独立按分辨率档去重，组播与单播同时保留，
+      互不删除；同一频道内统一按分辨率降序排列，分辨率相同时组播在前、再按原清单顺序；
+    - `cross_source=True`：跨来源全合并，同一分辨率档在组播与单播之间只留一条；
+    - `collapse=True`（默认）：同一分辨率档只留 1 条（编码 h264 优先 > 组播 rtp 优先 >
+      原顺序），不同分辨率档各自保留，全部输出；名称 = 基准名 + 该档规格后缀；
+    - `collapse=False`：保留全部线路，第 1 条为主线路名 + 规格后缀，其余 ` ·线路N`；
+    - 单播线路与同频道的组播线路重名时追加 `(单播)` 后缀（后缀只看名称是否冲突，
+      与最终排列位置无关）。
+    """
+    groups: dict[str, dict[str, list[tuple[str, str]]]] = {}
+    order: list[str] = []
+    for name, url in entries:
+        base = normalize_channel_name(name)
+        if base not in groups:
+            groups[base] = {src: [] for src in SOURCE_ORDER}
+            order.append(base)
+        groups[base][source_of(url)].append((name, url))
+
+    result: list[tuple[str, str]] = []
+    for base in order:
+        buckets = groups[base]
+        if cross_source:
+            plans = [(None, [item for src in SOURCE_ORDER for item in buckets[src]])]
+        else:
+            plans = [(src, buckets[src]) for src in SOURCE_ORDER if buckets[src]]
+
+        # 1) 各桶内部先聚合，得到候选线路（含分辨率高度、桶内原始下标、来源）
+        rendered: list[list] = []
+        for src, lines in plans:
+            infos = [resolution_of(url, exact, loose) for _, url in lines]
+            for name, url, height, seq in _aggregate_bucket(
+                base, lines, infos, collapse, prefer
+            ):
+                rendered.append([name, url, height, seq, source_of(url)])
+
+        # 2) 命名：(单播) 后缀只看是否与同频道组播线路重名，与输出位置无关
+        multicast_names = {item[0] for item in rendered if item[4] == SOURCE_MULTICAST}
+        used: set[str] = set()
+        for item in rendered:
+            candidate = item[0]
+            if candidate in multicast_names and item[4] == SOURCE_UNICAST:
+                candidate = candidate + SUFFIX_UNICAST
+            fallback = candidate
+            seq = 2
+            while candidate in used:  # 极端同名兜底：追加序号避免歧义
+                candidate = "%s(%d)" % (fallback, seq)
+                seq += 1
+            used.add(candidate)
+            item[0] = candidate
+
+        # 3) 同一频道内按「分辨率降序 > 组播优先 > 原清单顺序」统一排序
+        rendered.sort(
+            key=lambda item: (
+                -item[2],
+                SOURCE_ORDER.index(item[4]),
+                item[3],
+            )
+        )
+        result.extend((item[0], item[1]) for item in rendered)
+    return result
+
+
+# --------------------------------------------------------------------------- #
 # 分类
 # --------------------------------------------------------------------------- #
 def classify(name: str) -> str:
@@ -177,7 +485,7 @@ def classify(name: str) -> str:
 def sort_entries(entries: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """按 央视 -> 卫视 -> 重庆本地 -> 其他 排序，组内保持原始顺序。"""
     index = {group: i for i, group in enumerate(GROUP_ORDER)}
-    return sorted(entries, key=lambda item: index[classify(item[0])])
+    return sorted(entries, key=lambda item: index[classify(normalize_channel_name(item[0]))])
 
 
 # --------------------------------------------------------------------------- #
@@ -205,12 +513,18 @@ def now_text() -> str:
 def write_m3u(
     path: Path, entries: list[tuple[str, str]], updated_at: str | None = None
 ) -> None:
-    """写出 m3u：首行 #EXTM3U，第二行为更新时间注释（updated_at 为空则省略）。"""
+    """写出 m3u：首行 #EXTM3U，第二行为更新时间注释（updated_at 为空则省略）。
+
+    每条 #EXTINF 带 tvg-id（基准频道名，供播放器做台标/节目单匹配）与 group-title。
+    """
     lines = ["#EXTM3U"]
     if updated_at:
         lines.append("%s%s（北京时间）" % (UPDATE_NOTE_PREFIX, updated_at))
     for name, url in entries:
-        lines.append('#EXTINF:-1 group-title="%s",%s' % (classify(name), name))
+        base = channel_base(name)
+        lines.append(
+            '#EXTINF:-1 tvg-id="%s" group-title="%s",%s' % (base, classify(base), name)
+        )
         lines.append(url)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as fh:
@@ -393,24 +707,59 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
 
-    # 5. 生成 dist（本次运行统一时间，供 m3u 注释与 README 统计块共用）
-    run_time = now_text()
-    write_m3u(dist_dir / "cmcc_cq_unicast.m3u", unicast, run_time)
-    write_m3u(dist_dir / "cmcc_cq_multicast.m3u", multicast, run_time)
-    write_m3u(
-        dist_dir / "cmcc_cq_all.m3u",
-        sort_entries(dedup_by_url(unicast + multicast)),
-        run_time,
+    # 5. 同节目多线路聚合：分辨率降序；同分辨率只留一条，不同分辨率档全部保留
+    lines_cfg = config.get("lines") or {}
+    collapse = bool(lines_cfg.get("collapse_same_resolution", True))
+    prefer = str(lines_cfg.get("prefer") or PREFER_DEFAULT)
+    if prefer not in PREFER_ORDERS:
+        print(
+            "[WARN] lines.prefer=%r 未支持，回退到 %s" % (prefer, PREFER_DEFAULT),
+            file=sys.stderr,
+        )
+        prefer = PREFER_DEFAULT
+    res_exact, res_loose = build_resolution_index(load_resolution_table())
+    combined = sort_entries(dedup_by_url(unicast + multicast))
+    unicast_lines = aggregate_lines(unicast, res_exact, res_loose, collapse, prefer)
+    multicast_lines = aggregate_lines(multicast, res_exact, res_loose, collapse, prefer)
+    all_lines = aggregate_lines(
+        combined, res_exact, res_loose, collapse, prefer, cross_source=False
     )
+    print(
+        "[INFO] 多线路聚合（%s，prefer=%s，all 清单按来源分桶）：单播 %d 频道 / %d 条，组播 %d 频道 / %d 条，合并 %d 频道 / %d 条"
+        % (
+            "同分辨率合并" if collapse else "保留全部线路",
+            prefer,
+            len({channel_base(name) for name, _ in unicast_lines}),
+            len(unicast_lines),
+            len({channel_base(name) for name, _ in multicast_lines}),
+            len(multicast_lines),
+            len({channel_base(name) for name, _ in all_lines}),
+            len(all_lines),
+        )
+    )
+    if not collapse and (
+        len(unicast_lines), len(multicast_lines), len(all_lines)
+    ) != (len(unicast), len(multicast), len(combined)):
+        print("[WARN] 聚合前后条目数不一致，请检查 aggregate_lines", file=sys.stderr)
+    if len({name for name, _ in unicast_lines}) != len(unicast_lines) or len(
+        {name for name, _ in multicast_lines}
+    ) != len(multicast_lines):
+        print("[WARN] 单播/组播清单内出现重名频道，请检查线路命名", file=sys.stderr)
 
-    # 6. 刷新 README 统计块
+    # 6. 生成 dist（本次运行统一时间，供 m3u 注释与 README 统计块共用）
+    run_time = now_text()
+    write_m3u(dist_dir / "cmcc_cq_unicast.m3u", unicast_lines, run_time)
+    write_m3u(dist_dir / "cmcc_cq_multicast.m3u", multicast_lines, run_time)
+    write_m3u(dist_dir / "cmcc_cq_all.m3u", all_lines, run_time)
+
+    # 7. 刷新 README 统计块（按实际写出的清单条目统计，聚合去重后的数字）
     stats = render_stats(
         checked=bool(args.check),
-        total=len(unicast),
+        total=len(unicast_lines),
         alive=alive if args.check else 0,
-        multicast_total=len(multicast),
-        counts=group_counts(unicast),
-        mcast_counts=group_counts(multicast),
+        multicast_total=len(multicast_lines),
+        counts=group_counts(unicast_lines),
+        mcast_counts=group_counts(multicast_lines),
         updated_at=run_time,
     )
     readme = ROOT / "README.md"
@@ -419,7 +768,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("[WARN] README 中未找到 STATS 标记，跳过刷新", file=sys.stderr)
 
-    # 7. 为 README 订阅地址补加速前缀（幂等，可重复运行）
+    # 8. 为 README 订阅地址补加速前缀（幂等，可重复运行）
     proxy_prefix = str(config.get("proxy_prefix") or "")
     if readme.exists():
         text = readme.read_text(encoding="utf-8")
@@ -431,8 +780,8 @@ def main(argv: list[str] | None = None) -> int:
             print("[INFO] README 订阅地址已应用 gh-proxy 前缀")
 
     print(
-        "[DONE] 单播 %d 条，组播 %d 条 -> %s"
-        % (len(unicast), len(multicast), dist_dir)
+        "[DONE] 单播 %d 条，组播 %d 条，合并 %d 条 -> %s"
+        % (len(unicast_lines), len(multicast_lines), len(all_lines), dist_dir)
     )
     return 0
 
